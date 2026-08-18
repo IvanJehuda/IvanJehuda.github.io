@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #faf5ee;
+  --bg-soft: #f2ebdf;
+  --surface: #fffcf8;
+  --border: #e6dacb;
+  --ink: #241f1a;
+  --ink-muted: #6b6051;
+  --accent: #c2540f;
+  --accent-strong: #a3440a;
+  --accent-soft: #f3decb;
+  --accent-foreground: #fff8f0;
+}
+
+.dark {
+  --bg: #1e1812;
+  --bg-soft: #261f17;
+  --surface: #2a221a;
+  --border: #3d3225;
+  --ink: #f3eae0;
+  --ink-muted: #b5a693;
+  --accent: #f0894a;
+  --accent-strong: #f6a468;
+  --accent-soft: #3a2a1b;
+  --accent-foreground: #20140a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --font-sans: var(--font-source-serif);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-source-serif);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.paper-surface {
+  position: relative;
+  background-image: radial-gradient(circle at 1px 1px, rgb(36 31 26 / 0.06) 1px, transparent 0);
+  background-size: 13px 13px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 252 248 / 0.55),
+    0 16px 32px -20px rgb(36 31 26 / 0.22);
+}
+
+.dark .paper-surface {
+  background-image: radial-gradient(circle at 1px 1px, rgb(243 234 224 / 0.05) 1px, transparent 0);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 16px 32px -20px rgb(0 0 0 / 0.5);
+}
+
+/* --- Gradient button -------------------------------------------------------
+   Animated via registered custom properties: @property gives each value a type,
+   which is what lets the gradient origin and stops transition smoothly instead
+   of snapping. Declared at top level rather than inside `@layer base` (the
+   upstream source was written for Tailwind v3) since @property is not layered.
+
+   The sweep only reads if the bright zone actually changes corners. At rest the
+   origin sits off the top-right, so the button is lightest there and deepens
+   toward the bottom-left. Hover drives it to the bottom-left, so the highlight
+   travels the full diagonal while the far corner falls to near-black -- dark
+   overall, but with the gradient visibly moving rather than fading out.
+
+   Peach/ink values are fixed rather than token-driven: in dark mode --ink is
+   light, which would be unreadable on the orange fill. */
+
+@property --pos-x {
+  syntax: "<percentage>";
+  initial-value: 90%;
+  inherits: false;
+}
+
+@property --pos-y {
+  syntax: "<percentage>";
+  initial-value: -40%;
+  inherits: false;
+}
+
+@property --spread-x {
+  syntax: "<percentage>";
+  initial-value: 150%;
+  inherits: false;
+}
+
+@property --spread-y {
+  syntax: "<percentage>";
+  initial-value: 180.06%;
+  inherits: false;
+}
+
+@property --color-1 {
+  syntax: "<color>";
+  initial-value: #f7bc86;
+  inherits: false;
+}
+
+@property --color-2 {
+  syntax: "<color>";
+  initial-value: #f2a862;
+  inherits: false;
+}
+
+@property --color-3 {
+  syntax: "<color>";
+  initial-value: #ea9447;
+  inherits: false;
+}
+
+@property --color-4 {
+  syntax: "<color>";
+  initial-value: #e28233;
+  inherits: false;
+}
+
+@property --color-5 {
+  syntax: "<color>";
+  initial-value: #d97223;
+  inherits: false;
+}
+
+@property --stop-1 {
+  syntax: "<percentage>";
+  initial-value: 37.35%;
+  inherits: false;
+}
+
+@property --stop-2 {
+  syntax: "<percentage>";
+  initial-value: 61.36%;
+  inherits: false;
+}
+
+@property --stop-3 {
+  syntax: "<percentage>";
+  initial-value: 78.42%;
+  inherits: false;
+}
+
+@property --stop-4 {
+  syntax: "<percentage>";
+  initial-value: 89.52%;
+  inherits: false;
+}
+
+@property --stop-5 {
+  syntax: "<percentage>";
+  initial-value: 100%;
+  inherits: false;
+}
+
+@layer components {
+  .gradient-button {
+    @apply relative cursor-pointer appearance-none;
+    color: #241f1a;
+    background: radial-gradient(
+      var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+      var(--color-1) var(--stop-1),
+      var(--color-2) var(--stop-2),
+      var(--color-3) var(--stop-3),
+      var(--color-4) var(--stop-4),
+      var(--color-5) var(--stop-5)
+    );
+    transition:
+      color 0.55s,
+      --pos-x 0.55s,
+      --pos-y 0.55s,
+      --spread-x 0.55s,
+      --spread-y 0.55s,
+      --color-1 0.55s,
+      --color-2 0.55s,
+      --color-3 0.55s,
+      --color-4 0.55s,
+      --color-5 0.55s,
+      --stop-1 0.55s,
+      --stop-2 0.55s,
+      --stop-3 0.55s,
+      --stop-4 0.55s,
+      --stop-5 0.55s;
+  }
+
+  .gradient-button-variant {
+    --color-1: #fbd0a4;
+    --color-2: #f6bb80;
+    --color-3: #f0a660;
+    --color-4: #e99347;
+    --color-5: #e08132;
+  }
+
+  /* Stops are spread wide so the warm-to-dark ramp spans the whole face; the
+     original tight clustering put every stop past 71% off the element, which
+     is what made hover read as a flat black fill. */
+  .gradient-button:hover {
+    --pos-x: 0%;
+    --pos-y: 130%;
+    --spread-x: 120%;
+    --spread-y: 160%;
+    --color-1: #ffb066;
+    --color-2: #e07a2a;
+    --color-3: #a3440a;
+    --color-4: #3d1a08;
+    --color-5: #0d0603;
+    --stop-1: 0%;
+    --stop-2: 20%;
+    --stop-3: 45%;
+    --stop-4: 75%;
+    --stop-5: 100%;
+    color: #fff;
+  }
+
+  .gradient-button-variant:hover {
+    --pos-x: 0%;
+    --pos-y: 125%;
+    --spread-x: 125%;
+    --spread-y: 165%;
+    --color-1: #ffc78c;
+    --color-2: #ef8b3c;
+    --color-3: #b04b0c;
+    --color-4: #46200a;
+    --color-5: #100704;
+    --stop-1: 0%;
+    --stop-2: 22%;
+    --stop-3: 48%;
+    --stop-4: 76%;
+    --stop-5: 100%;
+    color: #fff;
+  }
+}

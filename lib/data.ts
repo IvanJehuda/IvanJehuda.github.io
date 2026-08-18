@@ -1,0 +1,254 @@
+// All portfolio content lives here. Edit freely without touching component code.
+
+import heroPhoto1 from "../public/photos/hero-1.png";
+import heroPhoto2 from "../public/photos/hero-2.jpg";
+import heroPhoto3 from "../public/photos/hero-3.jpeg";
+import heroPhoto4 from "../public/photos/hero-4.jpeg";
+import heroPhoto6 from "../public/photos/hero-6.png";
+
+export const profile = {
+  name: "Ivan Jehuda Angi",
+  role: "Computer Science Student",
+  affiliation: "Universitas Indonesia (Fasilkom UI)",
+  location: "Jakarta, Indonesia",
+  tagline: "Building intelligent systems, and securing the ones we already trust.",
+  intro:
+    "Third-year Computer Science student at Universitas Indonesia with a strong interest in artificial intelligence and cyber security. Excited by the intersection of theory and practice, and driven by continuous learning to solve problems where intelligent systems meet digital defense.",
+  heroSubtext:
+    "Third-year Computer Science student at Universitas Indonesia (Fasilkom UI), based in Jakarta, focused on AI and cyber security.",
+  email: "ivanjangi@gmail.com",
+  phone: "+62 811-8882-435",
+  github: "" as string,
+  linkedin: "" as string,
+  cvUrl: "/cv.pdf",
+} as const;
+
+export const heroPhotos = [
+  { src: heroPhoto1, alt: "Ivan standing at an airport terminal at night" },
+  { src: heroPhoto2, alt: "Ivan with a friend at a ferry terminal at night" },
+  { src: heroPhoto3, alt: "Ivan posing with friends in front of a city skyline" },
+  { src: heroPhoto4, alt: "Ivan and friends seated at a cafe table" },
+  {
+    src: heroPhoto6,
+    alt: "Ivan and the Talk-Active team holding a RISTEK Hackathon 2026 Best Presentation sign at Fasilkom UI",
+  },
+];
+
+export type SkillGroup = {
+  category: string;
+  items: string[];
+};
+
+export const skillGroups: SkillGroup[] = [
+  { category: "Languages", items: ["TypeScript", "JavaScript", "Python", "SQL", "HTML/CSS"] },
+  {
+    category: "Frontend",
+    items: [
+      "Next.js",
+      "React",
+      "Tailwind CSS",
+      "Vanilla JS (single-file SPA, no framework)",
+      "Server-Sent Events (real-time verification progress)",
+      "CSS Design Tokens",
+    ],
+  },
+  {
+    category: "Backend",
+    items: [
+      "Node.js",
+      "Express",
+      "FastAPI",
+      "Uvicorn",
+      "Pydantic",
+      "SQLite",
+      "REST APIs",
+      "Streaming Responses (SSE)",
+      "Cookie Session Auth (HMAC-signed)",
+    ],
+  },
+  {
+    category: "AI / ML / Data",
+    items: [
+      "PyTorch",
+      "LangChain",
+      "Google Gemini",
+      "Groq",
+      "Ollama",
+      "NLP",
+      "Prompt Engineering",
+      "Structured Output Extraction",
+      "LLM-as-a-Judge",
+      "Text-to-SQL",
+      "Vision OCR Fallback",
+      "Hunspell (Indonesian spell/grammar)",
+      "Token & Cost Optimization",
+      "Data Mining",
+      "Graph & Network Analysis",
+    ],
+  },
+  {
+    category: "Quality Engineering",
+    items: [
+      "Input Space Partitioning",
+      "Control-Flow Analysis",
+      "Mutation Testing (Stryker)",
+      "Load & Stress Testing (k6)",
+      "pytest (30+ test modules)",
+      "Custom LLM Accuracy Eval Harness (2-layer)",
+      "Golden/Labelled Test Cases (YAML)",
+      "Regression Gating in CI",
+      "Integration & Endpoint Testing",
+    ],
+  },
+  { category: "Interests", items: ["Artificial Intelligence", "Cyber Security"] },
+  { category: "Tooling", items: ["Git", "GitHub Actions", "GitLab CI", "Docker", "Render"] },
+];
+
+export type Project = {
+  title: string;
+  summary: string;
+  description: string;
+  tags: string[];
+  links?: { label: string; url: string }[];
+  featured?: boolean;
+};
+
+export const projects: Project[] = [
+  {
+    title: "Hi-Fi: Fasilkom UI Information Platform",
+    summary:
+      "Campus information platform with semantic search, an AI chatbot, and a content management system.",
+    description:
+      "Campus information platform featuring semantic search, an AI chatbot (PacilBot), and a content management system. Built with Next.js and TypeScript. Contributed to frontend testing, k6 load and stress testing that resolved a caching performance issue, and a GitLab-to-Discord notification bot built with Node.js and Express, deployed on Railway.",
+    tags: ["Next.js", "TypeScript", "Testing"],
+    links: [],
+    featured: true,
+  },
+  {
+    title: "Document Quality Assurance",
+    summary:
+      "A fact-checker that verifies every number in a statistical report against its source data.",
+    description:
+      "A FastAPI web app that checks every number in a PDF report against its source Excel tables or SQL database, tracing each verdict back to the cell it came from.",
+    tags: ["FastAPI", "LangChain", "LLM", "Python"],
+    links: [],
+  },
+  {
+    title: "Multimodal Mining: Food Ingredient & Nutrition Prediction",
+    summary: "A multimodal ML pipeline predicting food ingredients and nutrition.",
+    description:
+      "A four-phase pipeline combining a ResNet18 CNN, zero-shot transfer, web mining for weak labels, and Qwen2-VL for inference to predict food ingredients and nutritional content from images.",
+    tags: ["Python", "PyTorch", "Computer Vision", "ML"],
+    links: [],
+  },
+  {
+    title: "LQ-45 Investment Decision Support",
+    summary: "A multi-agent LLM and RAG system for stock investment decisions.",
+    description:
+      "Research project building a multi-agent LLM and retrieval-augmented generation system to support investment decisions on stocks within the LQ-45 index.",
+    tags: ["LLM", "RAG", "Multi-agent"],
+    links: [],
+  },
+  {
+    title: "Indodax Usability Evaluation",
+    summary: "A UX and usability evaluation of the Indodax crypto exchange.",
+    description:
+      "Usability evaluation of the Indodax crypto exchange, including a Business Model Canvas and competitor analysis to identify product and experience gaps.",
+    tags: ["UX Research", "E-Commerce"],
+    links: [],
+  },
+];
+
+export type ExperienceItem = {
+  role: string;
+  org: string;
+  period: string;
+  points: string[];
+};
+
+export const experience: ExperienceItem[] = [
+  {
+    role: "Quality Assurance Intern",
+    org: "Bank Indonesia",
+    period: "Jun 2026 - Dec 2026",
+    points: [
+      "Statistics Department, Quality Assurance & Statistics Dissemination Division.",
+    ],
+  },
+  {
+    role: "Teaching Assistant",
+    org: "Fasilkom UI",
+    period: "Jun 2025 - Present",
+    points: [
+      "Mentor students in Design and Analysis of Algorithms (DAA) and Linear Algebra through tutorials on complex problems.",
+      "Manage academic evaluations, grade assignments, and collaborate with lecturers to design examination materials.",
+    ],
+  },
+  {
+    role: "Vice Person in Charge of Seminar",
+    org: "COMPFEST 17",
+    period: "Jan 2025 - Dec 2025",
+    points: [
+      "Oversaw planning, organization, and execution of seminars, ensuring successful delivery of all events.",
+      "Coordinated with speakers, panelists, and stakeholders, and managed a seminar team and event logistics.",
+    ],
+  },
+  {
+    role: "Staff of Seminar",
+    org: "COMPFEST 16",
+    period: "Apr 2024 - Dec 2024",
+    points: [
+      "Primary liaison for speakers and stakeholders, aligning on participation requirements and logistics.",
+    ],
+  },
+  {
+    role: "Head Coordinator, IT Division",
+    org: "SMAN 6 Jakarta Student Council",
+    period: "Jan 2022 - Dec 2022",
+    points: ["Oversaw and coordinated all IT Division activities within the student council."],
+  },
+];
+
+export type EducationItem = {
+  school: string;
+  degree: string;
+  period: string;
+  notes?: string;
+};
+
+export const education: EducationItem[] = [
+  {
+    school: "Universitas Indonesia",
+    degree: "Bachelor's Degree in Computer Science",
+    period: "Jul 2023 - Present",
+    notes: "Active in COMPFEST 17 as Vice Person in Charge of Seminar.",
+  },
+  {
+    school: "SMA Negeri 6 Jakarta",
+    degree: "High School",
+    period: "Jul 2020 - Jun 2023",
+    notes: "First-ranked eligible student for SNBP (national university admission by academic achievement).",
+  },
+];
+
+export type Award = {
+  title: string;
+  year: string;
+  description: string;
+};
+
+export const awards: Award[] = [
+  {
+    title: "Bank Indonesia Scholarship Awardee",
+    year: "2025",
+    description: "Selected for academic achievement and leadership potential.",
+  },
+];
+
+export const navLinks = [
+  { label: "About", href: "#hero" },
+  { label: "Work", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "Experience", href: "#experience" },
+  { label: "Contact", href: "#contact" },
+] as const;
