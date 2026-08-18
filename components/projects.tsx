@@ -2,6 +2,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/reveal";
+import { SectionShader } from "@/components/section-shader";
 import { projects, type Project } from "@/lib/data";
 
 function Tags({ tags }: { tags: string[] }) {
@@ -43,8 +44,22 @@ export function Projects() {
   const [featured, ...rest] = projects;
 
   return (
-    <section id="projects" className="border-b border-border bg-bg-soft py-14 md:py-20">
-      <Container>
+    <section
+      id="projects"
+      className="relative overflow-hidden border-b border-border bg-bg-soft py-14 md:py-20"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <SectionShader variant="mesh-drift" className="absolute inset-0" />
+        {/* The heading and its subtitle sit straight on the field, so the top
+            fifth holds at the AA floor for ink-muted and no further. Past that
+            only opaque cards and the gaps between them cover the field, so the
+            middle drops hard and carries most of the gradient. The bottom
+            returns toward ground to keep the section border clean against the
+            neighbouring band. */}
+        <div className="absolute inset-0 bg-linear-to-b from-bg-soft/80 from-20% via-bg-soft/28 via-62% to-bg-soft/78 dark:from-bg-soft/52 dark:via-bg-soft/22 dark:to-bg-soft/50" />
+      </div>
+
+      <Container className="relative">
         <Reveal>
           <SectionHeading
             title="Selected Work"

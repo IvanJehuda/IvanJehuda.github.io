@@ -103,7 +103,13 @@ function ConveyorColumn({ images, direction }: { images: SourceImage[]; directio
 export function HeroMasonry({ images }: { images: SourceImage[] }) {
   return (
     <div className="relative h-[28rem] overflow-hidden sm:h-[32rem] lg:h-[calc(100dvh-4rem)]">
-      <div className="flex h-full gap-3">
+      {/* The left edge fades by masking to transparent rather than by painting
+          a --bg gradient over the tiles. Behind this column sits the animated
+          shader field, whose colour moves and flips with the theme, so any
+          fixed fade colour would show as a seam against it. A mask composites
+          against whatever is actually there. Widths match the gradient this
+          replaced: 6rem / 8rem / 9rem. */}
+      <div className="flex h-full gap-3 [mask-image:linear-gradient(to_right,transparent,#000_6rem)] sm:[mask-image:linear-gradient(to_right,transparent,#000_8rem)] lg:[mask-image:linear-gradient(to_right,transparent,#000_9rem)]">
         {COLUMN_LAYOUT.map((col, i) => (
           <ConveyorColumn
             key={i}
@@ -112,8 +118,6 @@ export function HeroMasonry({ images }: { images: SourceImage[] }) {
           />
         ))}
       </div>
-
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-bg to-transparent sm:w-32 lg:w-36" />
     </div>
   );
 }

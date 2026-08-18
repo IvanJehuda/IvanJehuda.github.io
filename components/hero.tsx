@@ -2,6 +2,7 @@ import { DownloadSimple, ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "@/components/reveal";
 import { GradientButton } from "@/components/ui/gradient-button";
 import { HeroMasonry } from "@/components/hero-masonry";
+import { SectionShader } from "@/components/section-shader";
 import { profile, heroPhotos } from "@/lib/data";
 
 export function Hero() {
@@ -10,14 +11,19 @@ export function Hero() {
       id="hero"
       className="relative flex items-start overflow-hidden border-b border-border lg:min-h-[calc(100dvh-4rem)] lg:items-center"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-accent/30 blur-3xl dark:bg-accent/20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/4 h-64 w-64 rounded-full bg-accent-strong/20 blur-3xl dark:bg-accent-strong/15"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <SectionShader variant="waves" interactive className="absolute inset-0" />
+        {/* The via stop is pinned at 58%, where the text column ends and the
+            photographs begin. Left of it the ground sits just above the floor
+            at which ink-muted still clears WCAG AA over the strongest tone in
+            the ramp (measured: 0.60 light, 0.35 dark), so the field reads as
+            far as it can without costing legibility. Right of it nothing but
+            photographs sits there, so it opens up. Below lg the layout stacks
+            and text runs full width, hence no tail drop off the small screens. */}
+        <div className="absolute inset-0 bg-linear-to-r from-bg/74 via-bg/70 via-58% to-bg/70 lg:to-bg/6 dark:from-bg/48 dark:via-bg/44 dark:to-bg/44 dark:lg:to-bg/4" />
+        {/* Without this the field would meet the section border on a hard line. */}
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-b from-transparent to-bg" />
+      </div>
 
       <div className="relative grid w-full gap-12 py-12 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-8 lg:py-0">
         <div className="px-6 md:px-8 lg:py-12 lg:pl-[calc((100vw-64rem)/2+2rem)] lg:pr-0">
