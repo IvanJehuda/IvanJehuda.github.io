@@ -1,5 +1,8 @@
 // All portfolio content lives here. Edit freely without touching component code.
 
+import type { StaticImageData } from "next/image";
+
+import hifiRobot from "../public/photos/hifi-robot.png";
 import heroPhoto1 from "../public/photos/hero-1.png";
 import heroPhoto2 from "../public/photos/hero-2.jpg";
 import heroPhoto3 from "../public/photos/hero-3.jpeg";
@@ -111,6 +114,9 @@ export type Project = {
   tags: string[];
   links?: { label: string; url: string }[];
   featured?: boolean;
+  /* Only the featured card renders this. Give it a transparent PNG or SVG:
+     it sits directly on the card, with no plate behind it. */
+  image?: { src: StaticImageData; alt: string };
 };
 
 export const projects: Project[] = [
@@ -123,6 +129,10 @@ export const projects: Project[] = [
     tags: ["Next.js", "TypeScript", "Testing"],
     links: [],
     featured: true,
+    image: {
+      src: hifiRobot,
+      alt: "PacilBot, the Hi-Fi platform's chatbot mascot",
+    },
   },
   {
     title: "Document Quality Assurance",

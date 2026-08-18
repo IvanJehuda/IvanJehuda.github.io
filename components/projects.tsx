@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -73,14 +74,46 @@ export function Projects() {
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-accent to-accent-strong transition-transform duration-300 group-hover:scale-x-100"
             />
-            <h3 className="font-display text-2xl font-semibold tracking-tight text-ink transition-colors duration-200 group-hover:text-accent-strong">
-              {featured.title}
-            </h3>
-            <p className="mt-3 max-w-[70ch] text-base leading-relaxed text-ink-muted">
-              {featured.description}
-            </p>
-            <Tags tags={featured.tags} />
-            <ProjectLinks links={featured.links} />
+            <div className="sm:flex sm:gap-8">
+              <div className="min-w-0 sm:flex-1">
+                <h3 className="font-display text-2xl font-semibold tracking-tight text-ink transition-colors duration-200 group-hover:text-accent-strong">
+                  {featured.title}
+                </h3>
+                <p className="mt-3 max-w-[70ch] text-base leading-relaxed text-ink-muted">
+                  {featured.description}
+                </p>
+                <Tags tags={featured.tags} />
+                <ProjectLinks links={featured.links} />
+              </div>
+
+              {featured.image && (
+                /* The mascot is taller than the text block, so left in normal
+                   flow it would set the card's height and strand empty space
+                   beside the copy. From sm up the wrapper stretches to the
+                   text column instead and the image fills it absolutely,
+                   contributing no intrinsic height of its own: the card stays
+                   sized by its copy and the mascot sits centred within it. */
+                <div className="relative mx-auto mt-8 h-40 w-32 shrink-0 sm:mx-0 sm:mt-0 sm:h-auto sm:w-40 lg:w-48">
+                  <Image
+                    src={featured.image.src}
+                    alt={featured.image.alt}
+                    sizes="(min-width: 1024px) 12rem, (min-width: 640px) 10rem, 8rem"
+                    /* The negative vertical insets let the mascot grow into
+                       the card's own padding (p-8, md:p-10) rather than past
+                       it, so it gets larger without the card getting taller
+                       and without clipping. Height is what binds here, not
+                       width: at this aspect it never fills the wrapper across,
+                       so widening the wrapper alone would change nothing.
+
+                       Top and bottom are offset by one step rather than being
+                       equal, which sits the mascot slightly low without
+                       resizing it. Each still leaves 4px before the card edge
+                       clips. */
+                    className="h-full w-full object-contain sm:absolute sm:inset-x-0 sm:-top-5 sm:-bottom-7 sm:h-auto sm:w-auto md:-top-7 md:-bottom-9"
+                  />
+                </div>
+              )}
+            </div>
           </article>
         </Reveal>
 
