@@ -71,6 +71,192 @@ body {
   color: var(--ink);
 }
 
+/* --- Dot cursor -----------------------------------------------------------
+   CSS only, so the dot is painted by the compositor and never trails the real
+   pointer the way a JS-driven element does. No rAF loop, nothing to tear down.
+
+   The dot carries a ring in the opposite tone rather than being a flat fill.
+   A solid ink dot disappears against the dark hero photographs, and against
+   the dark theme entirely; the ring keeps an edge visible on any ground.
+   Sized 14px because browsers cap cursor bitmaps and quietly fall back to the
+   system arrow when one is too large. */
+
+body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='4' fill='%23241f1a' stroke='%23faf5ee' stroke-width='2'/%3E%3C/svg%3E")
+      7 7,
+    auto;
+}
+
+.dark body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='7' cy='7' r='4' fill='%23f3eae0' stroke='%23201408' stroke-width='2'/%3E%3C/svg%3E")
+      7 7,
+    auto;
+}
+
+/* Anything that affords an action or takes text keeps its own cursor. A dot
+   that never changes shape would otherwise hide what is clickable, what is
+   editable, and where a text selection can start. */
+a,
+button,
+[role="button"],
+label,
+select,
+summary,
+[tabindex]:not([tabindex="-1"]) {
+  cursor: pointer;
+}
+
+input,
+textarea,
+[contenteditable] {
+  cursor: auto;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* --- Spotlight cards ------------------------------------------------------
+   The pointer arrives as --gx / --gy, published by SpotlightArea as
+   percentages of the lit card's own box, so the gradient resolves against
+   that card and needs no viewport reference.
+
+   An earlier version used viewport pixels plus background-attachment: fixed.
+   That cannot survive here: the deck puts a transform on every card, and a
+   transformed ancestor re-points the reference box of a fixed background from
+   the viewport to itself, which would slide the highlight off the cursor by
+   however far the card sits down the page.
+
+   Everything is gated behind a fine pointer. The effect needs a hovering
+   cursor to mean anything at all. Off that gate, cards keep their plain
+   border and surface.
+
+   Colour comes from --accent rather than the upstream hue-rotation formula,
+   which spun the glow across the spectrum with pointer position. It follows
+   the theme for free, since --accent is already redefined under .dark. */
+
+@media (hover: hover) and (pointer: fine) {
+  [data-glow] {
+    --glow-size: 280px;
+    --glow-border: 1px;
+    position: relative;
+    background-image: radial-gradient(
+      var(--glow-size) var(--glow-size) at var(--gx, -100%) var(--gy, -100%),
+      color-mix(in oklab, var(--accent) 15%, transparent),
+      transparent
+    );
+    background-repeat: no-repeat;
+  }
+
+  /* Both layers paint only in the border ring: two mask layers, one clipped
+     to the padding box and one to the border box, composited so the padding
+     box is punched out. */
+  [data-glow]::before,
+  [data-glow]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    border: var(--glow-border) solid transparent;
+    background-repeat: no-repeat;
+    -webkit-mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0) border-box;
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) padding-box,
+      linear-gradient(#fff 0 0) border-box;
+    mask-composite: exclude;
+  }
+
+  [data-glow]::before {
+    background-image: radial-gradient(
+      calc(var(--glow-size) * 0.8) calc(var(--glow-size) * 0.8) at
+        var(--gx, -100%) var(--gy, -100%),
+      var(--accent),
+      transparent 100%
+    );
+  }
+
+  /* A tighter, brighter core so the ring has a hot spot rather than reading
+     as one flat band of accent. */
+  [data-glow]::after {
+    background-image: radial-gradient(
+      calc(var(--glow-size) * 0.35) calc(var(--glow-size) * 0.35) at
+        var(--gx, -100%) var(--gy, -100%),
+      color-mix(in oklab, var(--accent) 45%, white),
+      transparent 100%
+    );
+  }
+}
+
+/* --- Card depth -----------------------------------------------------------
+   Depth cue for the cards sitting behind the front one, so the lit card reads
+   as the one being looked at.
+
+   brightness() rather than a scrim laid over the card. A scrim paints on top
+   of the copy, pulling text and card surface toward the same colour, so past
+   about 0.8 the text simply disappears into it. brightness multiplies instead,
+   so both drop together and the contrast inside the card survives: the card
+   goes dark and its words stay readable.
+
+   Dark mode runs deeper because it starts closer to black and has less range
+   to travel before a change registers. */
+
+.recede-1 {
+  filter: brightness(0.8);
+}
+
+.recede-2 {
+  filter: brightness(0.58);
+}
+
+.dark .recede-1 {
+  filter: brightness(0.62);
+}
+
+.dark .recede-2 {
+  filter: brightness(0.34);
+}
+
+/* Rides along with the card's own movement between layers. The reduced-motion
+   block above already flattens every transition, so this needs no guard. */
+.recede-1,
+.recede-2,
+[data-glow] {
+  transition: filter 0.45s ease;
+}
+
+/* --- Lit card edge --------------------------------------------------------
+   A glowing line along the bottom of the front card only, faded in by Motion
+   once that card arrives. Deliberately outside the fine-pointer gate above:
+   unlike the spotlight this is not a hover effect.
+
+   The gradient fades out at both ends so the line never collides with the
+   rounded corners, and it runs from --accent through a warmer amber so the
+   centre reads yellow rather than flat orange. */
+
+.card-edge-glow {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--accent) 65%, #ffd27a) 18%,
+    color-mix(in oklab, var(--accent) 45%, #ffe6a8) 50%,
+    color-mix(in oklab, var(--accent) 65%, #ffd27a) 82%,
+    transparent
+  );
+  box-shadow:
+    0 0 10px color-mix(in oklab, var(--accent) 55%, transparent),
+    0 0 22px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+
 .paper-surface {
   position: relative;
   background-image: radial-gradient(circle at 1px 1px, rgb(36 31 26 / 0.06) 1px, transparent 0);
