@@ -140,7 +140,7 @@ export function ProjectDeck({ projects }: { projects: Project[] }) {
            size down to their own copy instead. */
         getVariant={(project) => (project.image ? "wide" : "regular")}
         autoAdvance
-        intervalMs={4500}
+        intervalMs={3000}
         renderCard={(project, { active, variant, depth }) => (
           <ProjectDeckCard
             project={project}
