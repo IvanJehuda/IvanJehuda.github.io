@@ -21,7 +21,7 @@ export const profile = {
     "Third-year Computer Science student at Universitas Indonesia (Fasilkom UI), based in Jakarta, focused on AI and cyber security.",
   email: "ivanjangi@gmail.com",
   phone: "+62 811-8882-435",
-  github: "" as string,
+  github: "https://github.com/IvanJehuda" as string,
   linkedin: "" as string,
   /* Served straight out of public/, so the path is the URL. All three
      Download CV buttons read this one value. */
