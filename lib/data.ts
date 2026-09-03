@@ -23,7 +23,9 @@ export const profile = {
   phone: "+62 811-8882-435",
   github: "" as string,
   linkedin: "" as string,
-  cvUrl: "/cv.pdf",
+  /* Served straight out of public/, so the path is the URL. All three
+     Download CV buttons read this one value. */
+  cvUrl: "/curiculum-vitae/cv-ivan.pdf",
 } as const;
 
 export const heroPhotos = [
