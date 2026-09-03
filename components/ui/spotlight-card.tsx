@@ -18,9 +18,19 @@ import { useEffect, useRef, type ReactNode } from "react";
 export function SpotlightArea({
   children,
   className,
+  track = "active",
+  angle = 0,
 }: {
   children: ReactNode;
   className?: string;
+  /* "active" lights the one element marked data-active, which is what a deck
+     with a single front card wants. "pointer" hit-tests instead, for a field of
+     many equal candidates where whichever one is under the cursor should light. */
+  track?: "active" | "pointer";
+  /* Rotation applied to the tracked elements by an ancestor, in degrees. Needed
+     because the mapping below reads a box that the rotation has already
+     changed; see the comment there. */
+  angle?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -38,7 +48,15 @@ export function SpotlightArea({
 
     const write = () => {
       frame = 0;
-      const target = root.querySelector<HTMLElement>("[data-glow][data-active]");
+      // elementFromPoint honours pointer-events: none, so overlays laid across
+      // the field are skipped and anything that does take a pointer, but is not
+      // a glow target, correctly yields nothing.
+      const target =
+        track === "pointer"
+          ? (document
+              .elementFromPoint(clientX, clientY)
+              ?.closest<HTMLElement>("[data-glow]") ?? null)
+          : root.querySelector<HTMLElement>("[data-glow][data-active]");
 
       if (target !== lit) {
         lit?.style.removeProperty("--gx");
@@ -49,14 +67,32 @@ export function SpotlightArea({
 
       const rect = lit.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      lit.style.setProperty(
-        "--gx",
-        `${((clientX - rect.left) / rect.width) * 100}%`,
-      );
-      lit.style.setProperty(
-        "--gy",
-        `${((clientY - rect.top) / rect.height) * 100}%`,
-      );
+
+      let gx: number;
+      let gy: number;
+      if (angle) {
+        /* rect is the axis-aligned box of an already-rotated element, so its
+           width and height are not the element's own and cannot be divided
+           into directly. Its centre can: the bounding box of a rotated
+           rectangle is centred on the image of that rectangle's centre. So
+           measure from the centre, turn the offset back through the rotation,
+           and divide by the untransformed border box that offsetWidth reports. */
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const t = (-angle * Math.PI) / 180;
+        const cos = Math.cos(t);
+        const sin = Math.sin(t);
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        gx = ((dx * cos - dy * sin) / lit.offsetWidth + 0.5) * 100;
+        gy = ((dx * sin + dy * cos) / lit.offsetHeight + 0.5) * 100;
+      } else {
+        gx = ((clientX - rect.left) / rect.width) * 100;
+        gy = ((clientY - rect.top) / rect.height) * 100;
+      }
+
+      lit.style.setProperty("--gx", `${gx}%`);
+      lit.style.setProperty("--gy", `${gy}%`);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -70,7 +106,7 @@ export function SpotlightArea({
       window.removeEventListener("pointermove", onMove);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [track, angle]);
 
   return (
     <div ref={ref} className={className}>

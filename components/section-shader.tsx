@@ -8,6 +8,7 @@ import {
   meshDrift,
   waves,
   type ShaderColor,
+  type ShaderSettings,
   type ShaderVariant,
 } from "@/components/ui/shader-background";
 
@@ -54,6 +55,7 @@ const VIGNETTE: Record<ShaderVariant, { light: number; dark: number }> = {
 export function SectionShader({
   variant,
   interactive = false,
+  overrides,
   className,
 }: {
   variant: ShaderVariant;
@@ -61,6 +63,19 @@ export function SectionShader({
      pointermove and a capturing scroll listener, which is not worth paying for
      on a section the reader mostly scrolls past. */
   interactive?: boolean;
+  /* Moves this instance's field without giving it a different variant, so two
+     sections can share a shader and still read as separate compositions.
+
+     Geometry only, deliberately. timeScale and drift are recomputed below to
+     honour reduced motion, and colour is owned by the token ramps above; both
+     would be silently overridable if this took the whole preset.
+
+     Pass a module-scope constant. The memo below keys on it, so an object
+     literal built during render would rebuild the settings every pass and
+     restart the field. */
+  overrides?: Partial<
+    Pick<ShaderSettings, "seed" | "rotate" | "offsetX" | "offsetY" | "scale">
+  >;
   className?: string;
 }) {
   const { resolvedTheme } = useTheme();
@@ -78,6 +93,7 @@ export function SectionShader({
     const preset = PRESETS[variant];
     return {
       ...preset,
+      ...overrides,
       colors: isDark ? DARK_COLORS : LIGHT_COLORS,
       colorCount: 4,
       vignette: isDark ? VIGNETTE[variant].dark : VIGNETTE[variant].light,
@@ -92,7 +108,7 @@ export function SectionShader({
       timeScale: reduceMotion ? 0 : preset.timeScale,
       drift: reduceMotion ? 0 : preset.drift,
     };
-  }, [variant, interactive, isDark, reduceMotion]);
+  }, [variant, interactive, overrides, isDark, reduceMotion]);
 
   return <ShaderBackground className={className} settings={settings} />;
 }

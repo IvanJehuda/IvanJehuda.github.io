@@ -103,6 +103,15 @@ body {
     background-repeat: no-repeat;
   }
 
+  /* A pill is a fraction of a card, so the card's 280px would wash the whole
+     thing evenly and the light would stop reading as a position. Note this has
+     to live here rather than as a utility on the element: the build strips
+     every @layer, so ordering decides, and Tailwind's utilities are emitted
+     well before this file's rules. Two attributes beat one on specificity. */
+  [data-glow][data-pill] {
+    --glow-size: 120px;
+  }
+
   /* Both layers paint only in the border ring: two mask layers, one clipped
      to the padding box and one to the border box, composited so the padding
      box is punched out. */
@@ -176,10 +185,16 @@ body {
 }
 
 /* Rides along with the card's own movement between layers. The reduced-motion
-   block above already flattens every transition, so this needs no guard. */
+   block above already flattens every transition, so this needs no guard.
+
+   [data-glow] is in the selector for the front card, which carries no recede
+   class yet still has to ease its filter back on arrival. Pills are carved out:
+   this is a shorthand, so it resets transition-property to filter alone, and it
+   would win over their transition-colors. Same specificity, but @layer does not
+   survive the build and this file is emitted after the utilities. */
 .recede-1,
 .recede-2,
-[data-glow] {
+[data-glow]:not([data-pill]) {
   transition: filter 0.45s ease;
 }
 
@@ -225,6 +240,40 @@ body {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.04),
     0 16px 32px -20px rgb(0 0 0 / 0.5);
+}
+
+/* --- Raised type ----------------------------------------------------------
+   For headings that sit on something busy rather than on flat ground. Skills
+   floats its title over a shader and a field of moving pills, where flat type
+   reads as pasted on top of the picture instead of standing in front of it.
+
+   Opt-in rather than part of SectionHeading, which four sections share. The
+   other three put their heading on plain ground, where a shadow has nothing to
+   lift away from and only muddies the letterforms.
+
+   The two themes need different shadows, not the same one at two strengths.
+   Light mode is dark ink on a bright field, so a soft dark blur reads purely as
+   depth. Dark mode is pale ink on a near-black field: the same blur also has to
+   carry separation, and the ground beneath it travels through a wider range of
+   values, so it runs deeper and slightly softer.
+
+   The subtitle sits a step behind the title in both, since ink-muted is already
+   the quieter voice and matching the title's shadow would flatten that order. */
+
+.type-raised h2 {
+  text-shadow: 0 1px 2px rgb(36 31 26 / 0.18);
+}
+
+.type-raised p {
+  text-shadow: 0 1px 2px rgb(36 31 26 / 0.12);
+}
+
+.dark .type-raised h2 {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
+}
+
+.dark .type-raised p {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
 }
 
 /* --- Gradient button -------------------------------------------------------
@@ -402,4 +451,105 @@ body {
     --stop-5: 100%;
     color: #fff;
   }
+}
+
+/* --- Diagonal marquee ------------------------------------------------------
+   Two copies of the same content sit in one track and the track slides by
+   exactly half its width, so the wrap point lands on the second copy's first
+   item and the loop has no seam. marquee-right is the same journey read
+   backwards rather than a negative duration, which browsers ignore.
+
+   Only `transform` animates, so each track lifts onto its own compositor
+   layer and the rows never touch layout.
+
+   The reduce block near the top of this file already collapses every
+   animation, but it does that by clamping duration, which would leave the
+   track resting wherever the single iteration ended. Killing the name instead
+   parks it at the first copy, fully legible and still. */
+
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-left var(--marquee-duration, 40s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-reverse {
+  animation-name: marquee-right;
+}
+
+/* Hovering anywhere along the band holds it, so a pill that catches the eye
+   can actually be read. Gated to real cursors: on touch, :hover latches on
+   first tap and would strand the row. */
+@media (hover: hover) and (pointer: fine) {
+  .marquee-row:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/* The tilt runs rows off all four sides. Masking rather than stacking tinted
+   gradients over them keeps the fade correct in both themes for free, and
+   composites the vertical and horizontal ramps so the corners fall away too.
+   Without a mask the rows simply meet the band's border on a hard line, which
+   is a fine floor for browsers that lack mask-composite. */
+.marquee-field {
+  /* Overridable per instance: a band meant to butt up against its neighbours
+     wants the fade pulled in tight so rows reach the boundary and clip, while
+     a band floating on the page wants them dissolved well before it. */
+  --marquee-fade-y: 15%;
+  --marquee-fade-x: 10%;
+  -webkit-mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--marquee-fade-y),
+      #000 calc(100% - var(--marquee-fade-y)),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--marquee-fade-x),
+      #000 calc(100% - var(--marquee-fade-x)),
+      transparent
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--marquee-fade-y),
+      #000 calc(100% - var(--marquee-fade-y)),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--marquee-fade-x),
+      #000 calc(100% - var(--marquee-fade-x)),
+      transparent
+    );
+  mask-composite: intersect;
 }
