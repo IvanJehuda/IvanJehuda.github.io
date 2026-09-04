@@ -10,11 +10,21 @@ type Direction = "up" | "down";
 const GAP = 12; // px
 const SPEED = 28; // px per second
 
-// Which source images go in which column, in order. Column lengths can differ.
+/* Which source images go in which column, in order. Column lengths can differ,
+   and every index in heroPhotos should appear exactly once: an index left out
+   silently drops that photo from the hero, and one listed twice shows it twice
+   in the same loop.
+
+   Grouped by aspect ratio rather than by source order. A tile's height is the
+   column width divided by its ratio, so a 16:9 landscape is barely a third the
+   height of a 9:16 portrait. Splitting the two landscapes across different
+   columns and pairing the tallest portrait with only one other tile keeps the
+   three columns within a few percent of the same height, which is what stops
+   one of them looping visibly sooner than its neighbours. */
 const COLUMN_LAYOUT: { indices: number[]; direction: Direction }[] = [
-  { indices: [0, 3], direction: "up" },
-  { indices: [1, 4], direction: "down" },
-  { indices: [2], direction: "up" },
+  { indices: [0, 2], direction: "up" },
+  { indices: [1, 3, 5], direction: "down" },
+  { indices: [4, 6, 7], direction: "up" },
 ];
 
 function Tile({ image, priority }: { image: SourceImage; priority?: boolean }) {

@@ -3,11 +3,14 @@
 import type { StaticImageData } from "next/image";
 
 import hifiRobot from "../public/photos/hifi-robot.png";
-import heroPhoto1 from "../public/photos/hero-1.png";
 import heroPhoto2 from "../public/photos/hero-2.jpg";
 import heroPhoto3 from "../public/photos/hero-3.jpeg";
 import heroPhoto4 from "../public/photos/hero-4.jpeg";
 import heroPhoto6 from "../public/photos/hero-6.png";
+import heroPhoto7 from "../public/photos/hero-7.jpeg";
+import heroPhoto9 from "../public/photos/hero-9.jpeg";
+import heroPhoto10 from "../public/photos/hero-10.jpeg";
+import heroPhoto11 from "../public/photos/hero-11.jpeg";
 
 export const profile = {
   name: "Ivan Jehuda Angi",
@@ -28,8 +31,9 @@ export const profile = {
   cvUrl: "/curiculum-vitae/cv-ivan.pdf",
 } as const;
 
+/* Order here is what HeroMasonry indexes into, so COLUMN_LAYOUT in that
+   component has to be kept in step when this list changes length. */
 export const heroPhotos = [
-  { src: heroPhoto1, alt: "Ivan standing at an airport terminal at night" },
   { src: heroPhoto2, alt: "Ivan with a friend at a ferry terminal at night" },
   { src: heroPhoto3, alt: "Ivan posing with friends in front of a city skyline" },
   { src: heroPhoto4, alt: "Ivan and friends seated at a cafe table" },
@@ -37,6 +41,13 @@ export const heroPhotos = [
     src: heroPhoto6,
     alt: "Ivan and the Talk-Active team holding a RISTEK Hackathon 2026 Best Presentation sign at Fasilkom UI",
   },
+  {
+    src: heroPhoto7,
+    alt: "Ivan and the Hi-Fi team in matching mascot shirts, holding their Tech Wizard Award certificate at Fasilkom UI",
+  },
+  { src: heroPhoto9, alt: "Ivan and friends gathered around laptops during a late-night work session" },
+  { src: heroPhoto10, alt: "Ivan and friends posing on the wall at an indoor bouldering gym" },
+  { src: heroPhoto11, alt: "Ivan and friends over rice bowls at a Japanese diner" },
 ];
 
 export type SkillGroup = {
