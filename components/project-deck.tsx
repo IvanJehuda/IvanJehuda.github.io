@@ -69,13 +69,22 @@ function ProjectDeckCard({
     >
       <div className="flex min-h-0 flex-1 flex-col sm:flex-row sm:gap-7">
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3
-            className={`font-display font-semibold tracking-tight text-ink ${
-              wide ? "text-xl md:text-2xl" : "text-lg md:text-xl"
-            }`}
-          >
-            {project.title}
-          </h3>
+          <div className="flex items-start gap-3">
+            {project.logo && (
+              <Image
+                src={project.logo.src}
+                alt={project.logo.alt}
+                className="size-8 shrink-0 rounded-lg ring-1 ring-border md:size-9"
+              />
+            )}
+            <h3
+              className={`font-display font-semibold tracking-tight text-ink ${
+                wide ? "text-xl md:text-2xl" : "text-lg md:text-xl"
+              }`}
+            >
+              {project.title}
+            </h3>
+          </div>
           {/* Descriptions run from 151 to 345 characters. The wide card holds
               the long one, so only it needs the taller clamp; the clamp is a
               floor under overflow, not the usual case. */}

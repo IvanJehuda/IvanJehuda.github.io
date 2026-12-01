@@ -3,6 +3,7 @@
 import type { StaticImageData } from "next/image";
 
 import hifiRobot from "../public/photos/hifi-robot.png";
+import jejakPasarLogo from "../public/logo/projects/jejakpasar.svg";
 import heroPhoto2 from "../public/photos/hero-2.jpg";
 import heroPhoto3 from "../public/photos/hero-3.jpeg";
 import heroPhoto4 from "../public/photos/hero-4.jpeg";
@@ -130,6 +131,9 @@ export type Project = {
   /* Only the featured card renders this. Give it a transparent PNG or SVG:
      it sits directly on the card, with no plate behind it. */
   image?: { src: StaticImageData; alt: string };
+  /* The app's own icon, shown at small size beside the title. Unlike image it
+     does not widen the card. */
+  logo?: { src: StaticImageData; alt: string };
 };
 
 export const projects: Project[] = [
@@ -165,12 +169,17 @@ export const projects: Project[] = [
     links: [],
   },
   {
-    title: "LQ-45 Investment Decision Support",
-    summary: "A multi-agent LLM and RAG system for stock investment decisions.",
+    title: "JejakPasar: News-to-Stock Impact Explainer",
+    summary:
+      "Maps any news story to the IDX stocks it touches, with evidence of how the market actually reacted.",
     description:
-      "Research project building a multi-agent LLM and retrieval-augmented generation system to support investment decisions on stocks within the LQ-45 index.",
-    tags: ["LLM", "RAG", "Multi-agent"],
-    links: [],
+      "Built for Sectors Hackathon 2026. Paste any news link or text and an LLM maps it to the IDX stocks it touches, then measures each stock's abnormal return against IHSG and its foreign flow using the Sectors API.",
+    tags: ["Next.js", "TypeScript", "OpenAI", "Sectors API"],
+    links: [
+      { label: "Live site", url: "https://correlation-explainer-idx.vercel.app" },
+      { label: "GitHub", url: "https://github.com/IvanJehuda/sector" },
+    ],
+    logo: { src: jejakPasarLogo, alt: "JejakPasar logo" },
   },
   {
     title: "Indodax Usability Evaluation",
