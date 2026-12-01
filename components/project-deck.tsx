@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { motion, useReducedMotion } from "motion/react";
 import { CardStack, type CardVariant } from "@/components/ui/card-stack";
 import { SpotlightArea, SpotlightCard } from "@/components/ui/spotlight-card";
@@ -9,7 +9,7 @@ import type { Project } from "@/lib/data";
 
 function Tags({ tags }: { tags: string[] }) {
   return (
-    <div className="mt-4 flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2">
       {tags.map((tag) => (
         <span
           key={tag}
@@ -25,19 +25,35 @@ function Tags({ tags }: { tags: string[] }) {
 function ProjectLinks({ links }: { links: Project["links"] }) {
   if (!links || links.length === 0) return null;
   return (
-    <div className="mt-4 flex flex-wrap gap-4">
-      {links.map((link) => (
-        <a
-          key={link.url}
-          href={link.url}
-          target="_blank"
-          rel="noreferrer"
-          className="flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-strong"
-        >
-          {link.label}
-          <ArrowUpRight size={14} weight="bold" />
-        </a>
-      ))}
+    <div className="ml-auto flex shrink-0 items-center gap-4">
+      {links.map((link) =>
+        /* A repo link is recognisable from the mark alone, so it drops its
+           text; the label moves to aria-label for screen readers. */
+        new URL(link.url).hostname === "github.com" ? (
+          <a
+            key={link.url}
+            href={link.url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={link.label}
+            title={link.label}
+            className="text-accent hover:text-accent-strong"
+          >
+            <GithubLogo size={22} weight="fill" />
+          </a>
+        ) : (
+          <a
+            key={link.url}
+            href={link.url}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-strong"
+          >
+            {link.label}
+            <ArrowUpRight size={14} weight="bold" />
+          </a>
+        ),
+      )}
     </div>
   );
 }
@@ -96,7 +112,9 @@ function ProjectDeckCard({
             {project.description}
           </p>
 
-          <div className="mt-auto">
+          {/* Tags hold the left, links the right. When a card is too narrow
+              for both, the links wrap under the tags and stay right-aligned. */}
+          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-4">
             <Tags tags={project.tags} />
             <ProjectLinks links={project.links} />
           </div>
