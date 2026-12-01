@@ -40,6 +40,10 @@ export type CardStackProps<T> = {
      not, and sizing them to their own content is what keeps the deck from
      looking padded out. */
   getVariant?: (item: T) => CardVariant;
+  /* Every card of a variant shares one height, sized for the fullest copy.
+     A card with noticeably less copy can take a fraction of it, so its
+     footer is not left far below the text. Defaults to 1. */
+  getHeightScale?: (item: T) => number;
   renderCard: (
     item: T,
     state: { active: boolean; variant: CardVariant; depth: number },
@@ -73,6 +77,7 @@ export function CardStack<T>({
   getKey,
   getLabel,
   getVariant,
+  getHeightScale,
   renderCard,
   autoAdvance = false,
   intervalMs = 4500,
@@ -138,6 +143,13 @@ export function CardStack<T>({
   };
 
   const variantOf = (item: T): CardVariant => getVariant?.(item) ?? "regular";
+  /* On a phone the image stacks under the copy, so every card needs the
+     full height there and the scale is ignored. */
+  const sizeOf = (item: T) => {
+    const base = size(variantOf(item));
+    if (narrow) return base;
+    return { ...base, height: Math.round(base.height * (getHeightScale?.(item) ?? 1)) };
+  };
 
   const maxOffset = narrow ? 1 : 2;
   const rotateMax = narrow ? 1.5 : MAX_ROTATE_DEG;
@@ -157,7 +169,7 @@ export function CardStack<T>({
   // Capped so an ultrawide monitor does not fling the deck apart.
   const spacing = narrow ? 10 : Math.max(24, Math.min(spacingCap, 190));
 
-  const tallest = Math.max(...items.map((item) => size(variantOf(item)).height));
+  const tallest = Math.max(...items.map((item) => sizeOf(item).height));
 
   const go = useCallback(
     (next: number) => {
@@ -248,7 +260,7 @@ export function CardStack<T>({
 
             const isActive = off === 0;
             const variant = variantOf(item);
-            const { width, height } = size(variant);
+            const { width, height } = sizeOf(item);
 
             return (
               <motion.div

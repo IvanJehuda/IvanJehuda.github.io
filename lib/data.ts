@@ -136,6 +136,10 @@ export type Project = {
   /* The app's own icon, shown at small size beside the title. Unlike image it
      does not widen the card. */
   logo?: { src: StaticImageData; alt: string };
+  /* Cards of one kind share a height sized for the longest copy. A card with
+     much shorter copy can take a fraction of it (desktop only), so its tags
+     sit closer under the description. */
+  cardHeightScale?: number;
 };
 
 export const projects: Project[] = [
@@ -168,6 +172,7 @@ export const projects: Project[] = [
       src: talkActiveMacaw,
       alt: "Kato, the Talk-Active macaw mascot, cheering with both wings raised",
     },
+    cardHeightScale: 0.88,
   },
   {
     title: "Document Quality Assurance",

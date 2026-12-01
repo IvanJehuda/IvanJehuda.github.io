@@ -75,7 +75,7 @@ function ProjectDeckCard({
   return (
     <SpotlightCard
       active={active}
-      className={`relative flex h-full w-full flex-col justify-center overflow-hidden rounded-2xl border border-border bg-surface ${
+      className={`relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface ${
         active
           ? "shadow-[0_26px_60px_-28px_rgb(36_31_26/0.7)]"
           : "shadow-[0_14px_30px_-22px_rgb(36_31_26/0.45)]"
@@ -83,11 +83,7 @@ function ProjectDeckCard({
         wide ? "p-7 md:p-9" : "p-6 md:p-7"
       }`}
     >
-      {/* Not flex-1: cards share one height per variant, so a short card
-          would otherwise push its tags to the floor, far below the copy. The
-          card centres its content instead, splitting the spare height evenly
-          above the title and below the tags. */}
-      <div className="flex min-h-0 flex-col sm:flex-row sm:gap-7">
+      <div className="flex min-h-0 flex-1 flex-col sm:flex-row sm:gap-7">
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start gap-3">
             {project.logo && (
@@ -138,7 +134,7 @@ function ProjectDeckCard({
           against the card's right edge rather than the copy column's. Tags
           hold the left; when both do not fit, the links wrap under the tags
           and stay right-aligned. */}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-6">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-4">
         <Tags tags={project.tags} />
         <ProjectLinks links={project.links} />
       </div>
@@ -173,6 +169,7 @@ export function ProjectDeck({ projects }: { projects: Project[] }) {
         /* The mascot column is what needs the extra width. Cards without one
            size down to their own copy instead. */
         getVariant={(project) => (project.image ? "wide" : "regular")}
+        getHeightScale={(project) => project.cardHeightScale ?? 1}
         autoAdvance
         intervalMs={3000}
         renderCard={(project, { active, variant, depth }) => (
