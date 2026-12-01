@@ -4,6 +4,7 @@ import type { StaticImageData } from "next/image";
 
 import hifiRobot from "../public/photos/hifi-robot.png";
 import jejakPasarLogo from "../public/logo/projects/jejakpasar.svg";
+import talkActiveMacaw from "../public/photos/talk-active-macaw.png";
 import heroPhoto2 from "../public/photos/hero-2.jpg";
 import heroPhoto3 from "../public/photos/hero-3.jpeg";
 import heroPhoto4 from "../public/photos/hero-4.jpeg";
@@ -149,6 +150,22 @@ export const projects: Project[] = [
     image: {
       src: hifiRobot,
       alt: "PacilBot, the Hi-Fi platform's chatbot mascot",
+    },
+  },
+  {
+    title: "Talk-Active: Rehearsal Workspace",
+    summary:
+      "A rehearsal workspace that grades practice pitches and interviews against the real evaluator rubric.",
+    description:
+      "A rehearsal workspace for students preparing a pitch, interview, or thesis defense. It grades each attempt against the real rubric, then asks a judge question aimed at the weakest claim. Best Presentation at RISTEK Hackathon 2026.",
+    tags: ["Next.js", "TypeScript", "LLM", "Postgres"],
+    links: [
+      { label: "Live site", url: "https://talk-active-id.vercel.app" },
+      { label: "GitHub", url: "https://github.com/dafandikri/talk-active" },
+    ],
+    image: {
+      src: talkActiveMacaw,
+      alt: "Kato, the Talk-Active macaw mascot, holding a microphone",
     },
   },
   {
