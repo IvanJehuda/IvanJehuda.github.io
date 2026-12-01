@@ -165,7 +165,7 @@ export const projects: Project[] = [
     ],
     image: {
       src: talkActiveMacaw,
-      alt: "Kato, the Talk-Active macaw mascot, holding a microphone",
+      alt: "Kato, the Talk-Active macaw mascot, cheering with both wings raised",
     },
   },
   {

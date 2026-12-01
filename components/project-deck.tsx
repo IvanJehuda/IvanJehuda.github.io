@@ -111,29 +111,32 @@ function ProjectDeckCard({
           >
             {project.description}
           </p>
-
-          {/* Tags hold the left, links the right. When a card is too narrow
-              for both, the links wrap under the tags and stay right-aligned. */}
-          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-4">
-            <Tags tags={project.tags} />
-            <ProjectLinks links={project.links} />
-          </div>
         </div>
 
         {project.image && (
-          /* The wrapper stretches to the copy column and the image fills it
+          /* The column stretches to the copy beside it and the image fills it
              absolutely, contributing no intrinsic height, so the mascot never
-             drives the card's layout. This column is the whole reason this
-             card is the wide variant. */
-          <div className="relative mx-auto mt-6 h-28 w-24 shrink-0 sm:mx-0 sm:mt-0 sm:h-auto sm:w-32 lg:w-40">
+             drives the card's layout. object-contain keeps the whole figure
+             inside the column and centres it both ways, whatever its shape.
+             This column is the whole reason this card is the wide variant. */
+          <div className="relative mx-auto mt-6 h-28 w-28 shrink-0 sm:mx-0 sm:mt-0 sm:h-auto sm:w-32 lg:w-40">
             <Image
               src={project.image.src}
               alt={project.image.alt}
-              sizes="(min-width: 1024px) 10rem, (min-width: 640px) 8rem, 6rem"
-              className="h-full w-full object-contain sm:absolute sm:inset-x-0 sm:-bottom-5 sm:-top-2 sm:h-auto sm:w-auto"
+              sizes="(min-width: 1024px) 10rem, (min-width: 640px) 8rem, 7rem"
+              className="h-full w-full object-contain sm:absolute sm:inset-0"
             />
           </div>
         )}
+      </div>
+
+      {/* Spans the full card, under the mascot column too, so the links sit
+          against the card's right edge rather than the copy column's. Tags
+          hold the left; when both do not fit, the links wrap under the tags
+          and stay right-aligned. */}
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-4">
+        <Tags tags={project.tags} />
+        <ProjectLinks links={project.links} />
       </div>
 
       {/* Only the front card is lit, and the light comes up rather than
