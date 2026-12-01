@@ -5,6 +5,7 @@ import type { StaticImageData } from "next/image";
 import hifiRobot from "../public/photos/hifi-robot.png";
 import jejakPasarLogo from "../public/logo/projects/jejakpasar.svg";
 import talkActiveMacaw from "../public/photos/talk-active-macaw.png";
+import latihLogo from "../public/logo/projects/latih.png";
 import heroPhoto2 from "../public/photos/hero-2.jpg";
 import heroPhoto3 from "../public/photos/hero-3.jpeg";
 import heroPhoto4 from "../public/photos/hero-4.jpeg";
@@ -197,6 +198,19 @@ export const projects: Project[] = [
       { label: "GitHub", url: "https://github.com/IvanJehuda/sector" },
     ],
     logo: { src: jejakPasarLogo, alt: "JejakPasar logo" },
+  },
+  {
+    title: "Latih: AI Personal Trainer",
+    summary:
+      "A phone-browser fitness coach that counts reps and corrects form from the camera, on the device.",
+    description:
+      "Built for Datathon 2026. A fitness coach that runs in a phone browser, counting reps and correcting form from the camera with on-device pose tracking, even offline, and grounding nutrition advice in Indonesia's food composition table.",
+    tags: ["TypeScript", "MediaPipe", "OpenAI", "PWA"],
+    links: [
+      { label: "Live site", url: "https://latih-sable.vercel.app" },
+      { label: "GitHub", url: "https://github.com/kalahinFam/Latih" },
+    ],
+    logo: { src: latihLogo, alt: "Latih logo" },
   },
   {
     title: "Indodax Usability Evaluation",
