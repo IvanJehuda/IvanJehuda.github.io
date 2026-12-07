@@ -6,20 +6,20 @@ import { lerpPath, progress, useScrollFrame, type PathPoint } from "@/lib/scene/
 import { useMotionAllowed } from "@/lib/scene/hooks";
 
 /* Where the small house sits on screen through the journey, as a fraction of the way
-   from the top of Projects to the start of the Journey. It climbs a little above the
-   islands, comes down through the clouds, then sinks toward the horizon and shrinks into
-   the distance, where the journey's path shows it already landed at the vanishing point.
-   y is a fraction of the viewport height. */
+   from the top of Projects to the top of Contact. It climbs a little above the
+   islands, then comes down through the clouds and along the path toward the ground,
+   where the landing scene takes over. y is a fraction of the viewport height. */
 const PATH: PathPoint[] = [
   { at: 0, y: 0.14, x: 0, scale: 1 },
   { at: 0.3, y: 0.1, x: 0, scale: 1 },
-  { at: 0.65, y: 0.3, x: 0, scale: 0.85 },
-  { at: 1, y: 0.34, x: 0, scale: 0.4 },
+  { at: 0.55, y: 0.36, x: 0, scale: 0.92 },
+  { at: 0.85, y: 0.6, x: 0, scale: 0.85 },
+  { at: 1, y: 0.72, x: 0, scale: 0.8 },
 ];
 
 /**
  * The flying house keeps the traveller company from the end of lift-off until the
- * path comes into view. Desktop only (below 900px it would cover the copy); only
+ * landing comes into view. Desktop only (below 900px it would cover the copy); only
  * transforms move, the house itself is painted once.
  */
 export function CompanionHouse() {
@@ -29,12 +29,10 @@ export function CompanionHouse() {
   useScrollFrame(() => {
     const el = box.current;
     const projects = document.getElementById("projects");
-    const journey = document.getElementById("experience");
-    if (!el || !projects || !journey) return;
+    const contact = document.getElementById("contact");
+    if (!el || !projects || !contact) return;
     const vh = window.innerHeight, y = window.scrollY;
-    // from lift-off until the path comes into view, where the house is already waiting
-    // far off at the vanishing point
-    const start = projects.offsetTop - vh * 0.3, end = journey.offsetTop + vh * 0.1;
+    const start = projects.offsetTop - vh * 0.3, end = contact.offsetTop - vh * 0.6;
     const p = progress(y, start, end - start);
     const pt = lerpPath(PATH, p);
     const shown = y > start && y < end;

@@ -1,7 +1,28 @@
 import type { ReactNode } from "react";
-import { JourneyMist, JourneyScene } from "@/components/scene/journey-scene";
-import { SEAM } from "@/lib/scene/layout";
+import { JourneyBackdrop } from "@/components/scene/journey-scene";
 import { awards, education, experience } from "@/lib/data";
+
+/* A dirt path winding down the band: a darker edge, a lighter worn middle, and edges
+   roughened by turbulence so it reads as trodden earth rather than a ruled line. On a
+   phone it straightens into a rail down the left. */
+function Path() {
+  const d = "M50 0 C 22 80, 78 160, 50 250 S 22 420, 50 500 S 78 660, 50 750 S 30 920, 50 1000";
+  return (
+    <svg aria-hidden="true" viewBox="0 0 100 1000" preserveAspectRatio="none" className="absolute inset-y-0 left-1/2 hidden h-full w-[min(900px,90%)] -translate-x-1/2 md:block">
+      <defs>
+        <filter id="trodden" x="-20%" y="-5%" width="140%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3" />
+        </filter>
+      </defs>
+      <g filter="url(#trodden)" fill="none" strokeLinecap="round">
+        <path d={d} className="stroke-[#c4a06f] dark:stroke-[#5d5a7c]" strokeWidth="72" vectorEffect="non-scaling-stroke" />
+        <path d={d} className="stroke-[#e6cf9f] dark:stroke-[#7d7a9c]" strokeWidth="50" vectorEffect="non-scaling-stroke" />
+        <path d={d} className="stroke-[#f1e0b8] dark:stroke-[#8f8cad]" strokeWidth="18" strokeDasharray="2 26" vectorEffect="non-scaling-stroke" />
+      </g>
+    </svg>
+  );
+}
 
 type Kind = "post" | "stone" | "flag";
 
@@ -59,9 +80,8 @@ function Stop({ side, kind, title, place, period, children }: {
     stone: "bg-[#d7dccd] text-ink dark:bg-[#c9c8de]",
     flag: "bg-roof text-[#2b1a14] dark:text-ink",
   }[kind];
-  // beside the path, never on it: the left stop hugs the left, the right stop the right
   return (
-    <li className={`relative z-10 md:w-[36%] ${side === "right" ? "md:ml-auto md:mr-[3%]" : "md:ml-[3%]"}`}>
+    <li className={`relative z-10 md:w-[44%] ${side === "right" ? "md:ml-auto" : ""}`}>
       <article className="cloud-card p-6">
         <p className={`inline-block rounded-lg px-2.5 py-1 font-mono text-xs tracking-[0.02em] ${badge}`}>{period}</p>
         <h4 className="font-display mt-3 text-xl font-semibold leading-snug text-ink">{title}</h4>
@@ -86,27 +106,20 @@ export function Journey() {
   let n = 0;
   const side = () => (n++ % 2 === 0 ? "left" : "right");
   return (
-    <section id="experience" className="relative z-10" style={{ marginTop: -SEAM }}>
-      {/* The ground scene stays in place (sticky) while the stops scroll past it. It starts
-          below the join, which the band of mist covers. */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0" style={{ top: SEAM }}>
-        <div className="sticky top-0 h-svh overflow-hidden bg-[linear-gradient(#2878a3,#8fc8e0_30%,#eedee1_36%,#cfe3a6_36.2%,#7fb052)] dark:bg-[linear-gradient(#0d1834,#34497f_30%,#77709d_36%,#3a5660_36.2%,#1c3034)]">
-          <JourneyScene />
-        </div>
-      </div>
-      <JourneyMist />
-
-      <div className="relative z-10 mx-auto max-w-6xl px-5 pb-[40svh] md:px-8" style={{ paddingTop: SEAM + 90 }}>
-        {/* on a cloud card: the sky behind it runs from deep blue to the pale horizon as it scrolls */}
-        <div className="cloud-card max-w-xl p-7 md:p-8">
-          <h2 className="font-display text-[44px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[60px] md:leading-[64px]">
-            The Journey
-          </h2>
-          <p className="mt-3 text-[17px] leading-relaxed text-ink-muted">
-            Where the path has led so far: work, study, and a few things picked up along the way.
-          </p>
-        </div>
-        <ol className="mt-[24svh] space-y-16">
+    <section id="experience" className="relative overflow-hidden pb-80 pt-28">
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(#8fbf4f,#b4d66a_50%,#8fbf4f)] dark:bg-[linear-gradient(#203836,#2a4644_50%,#203836)]" />
+      <JourneyBackdrop />
+      <Path />
+      {/* the phone rail */}
+      <div aria-hidden="true" className="absolute inset-y-0 left-7 w-5 rounded-full bg-[#e6cf9f] shadow-[0_0_0_5px_#c4a06f] md:hidden dark:bg-[#7d7a9c] dark:shadow-[0_0_0_5px_#5d5a7c]" />
+      <div className="relative mx-auto max-w-6xl px-5 pl-16 md:px-8">
+        <h2 className="font-display text-[40px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[56px] md:leading-[60px] dark:text-on-sky">
+          The Journey
+        </h2>
+        <p className="mt-3 max-w-[46ch] text-[17px] leading-relaxed text-ink-muted dark:text-on-sky-soft">
+          Where the path has led so far: work, study, and a few things picked up along the way.
+        </p>
+        <ol className="mt-14 space-y-8">
           <Chapter kind="post" title="Experience" sub={`${count(experience.length, "role", "roles")} · ${span(experience.map((e) => e.period))}`} />
           {experience.map((item) => (
             <Stop key={item.role + item.org} side={side()} kind="post" title={item.role} place={item.org} period={item.period}>

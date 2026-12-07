@@ -1,7 +1,6 @@
 import { ArrowRight, DownloadSimple, EnvelopeSimple, GithubLogo, LinkedinLogo, Phone } from "@phosphor-icons/react/dist/ssr";
 import { LANDING_HORIZON as HZ } from "@/lib/scene/layout";
-import { LandingBackdrop, LandingGrass } from "@/components/scene/landing-scene";
-import { LandingMist } from "@/components/scene/journey-scene";
+import { LandingBackdrop, LandingGrass, LandingMist } from "@/components/scene/landing-scene";
 import { SEAM } from "@/lib/scene/layout";
 import { Island } from "@/components/scene/island";
 import { Fireflies } from "@/components/scene/ambient";
