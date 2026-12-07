@@ -119,10 +119,15 @@ Layout keseluruhan juga sudah dipilih: arah A "perjalanan dari langit ke tanah",
 
 ### 4. Experience, education, awards: jalan setapak
 
-- Jalan tanah berkelok (SVG dengan tepi yang dicat) menuruni section dari kiri ke kanan.
-- Setiap pengalaman adalah papan penunjuk kayu atau batu di tepi jalan: peran, organisasi, periode, poin-poin. Urutannya terbaru di atas.
-- Education tampil sebagai dua tonggak batu di jalan yang sama. Awards tampil sebagai bendera kecil di samping jalan.
-- Di HP, jalan menjadi garis vertikal di kiri dengan papan di kanannya.
+Diubah setelah ulasan Ivan (7 Desember 2026): dari tampak atas menjadi perspektif satu titik setinggi mata, supaya cerita turun dari langit lengkap sampai berjalan di tanah.
+
+- Latar sticky setinggi layar: langit di atas cakrawala (36% tinggi layar), jalan tanah menyempit ke titik hilang, padang bunga yang mengecil ke kejauhan, dan rumah yang sudah mendarat kecil di titik hilang.
+- Batu-batu jalan digambar ulang sesuai posisi scroll, jadi terasa berjalan mendekat. Dengan reduced motion, batunya diam.
+- Setiap bagian dibuka papan judul besar di tengah jalan (Fraunces 56 px, plus satu baris jumlah dan rentang tahun): papan kayu untuk Experience, tonggak batu untuk Education, bendera atap untuk Awards.
+- Kartu pengalaman muncul bergantian di kiri dan kanan jalan. Judul "The Journey" ada di kartu awan karena langit di belakangnya berubah dari biru tua ke cakrawala pucat saat di-scroll.
+- Rumah pendamping mengecil ke cakrawala saat Journey dimulai, lalu menghilang. Rumah di titik hilang adalah rumah yang sama.
+
+Sambungan antar section besar (hero ke Projects, Projects ke Skills, Skills ke Journey, Journey ke Connect): section berikutnya naik 200 px menimpa sambungan, bagian atasnya transparan, dan satu deret awan atau kabut utuh menutupi sambungan, sehingga tidak ada tepi kanvas yang tampak sebagai garis.
 
 ### 5. Connect: mendarat
 
