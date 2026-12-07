@@ -2,58 +2,61 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Taste: taste/ghibli-daylight. Ink is deep teal and plum, never black or grey; cards
+   are clouds. At night the cards stay light (moonlit cloud) so the copy keeps its
+   contrast against any painted scene behind it. */
 :root {
-  --bg: #faf5ee;
-  --bg-soft: #f2ebdf;
-  --surface: #fffcf8;
-  --border: #e6dacb;
-  --ink: #241f1a;
-  --ink-muted: #6b6051;
-  --accent: #c2540f;
-  --accent-strong: #a3440a;
-  --accent-soft: #f3decb;
-  --accent-foreground: #fff8f0;
+  --bg: #faeed8;
+  --surface: #fefff9;
+  --ink: #224053;
+  --ink-muted: #643a6c;
+  --accent: #2878a3;
+  --accent-strong: #22668c;
+  --accent-soft: #e3f1f8;
+  --accent-foreground: #fefff9;
+  --roof: #e17a66;
+  --line: rgb(100 58 108 / 0.14);
+  --card-shadow: 0 18px 40px rgb(34 64 83 / 0.14);
+  /* text set straight on a painted sky */
+  --on-sky: #fefff9;
+  --on-sky-soft: #fff0db;
+  --sky-shadow: rgb(34 64 83 / 0.45);
 }
 
 .dark {
-  --bg: #1e1812;
-  --bg-soft: #261f17;
-  --surface: #2a221a;
-  --border: #3d3225;
-  --ink: #f3eae0;
-  --ink-muted: #b5a693;
-  --accent: #f0894a;
-  --accent-strong: #f6a468;
-  --accent-soft: #3a2a1b;
-  --accent-foreground: #20140a;
+  --bg: #0d1834;
+  --surface: #e9e8f6;
+  --ink: #1b2747;
+  --ink-muted: #4a3a66;
+  --accent: #2a3f78;
+  --accent-strong: #1d2f5e;
+  --accent-soft: #d6d8f0;
+  --accent-foreground: #f3f2fb;
+  --roof: #c98a8a;
+  --line: rgb(27 39 71 / 0.14);
+  --card-shadow: 0 18px 40px rgb(5 10 30 / 0.45);
+  --on-sky: #f3f2fb;
+  --on-sky-soft: #e6e2f7;
+  --sky-shadow: rgb(5 10 30 / 0.6);
 }
 
 @theme inline {
   --color-bg: var(--bg);
-  --color-bg-soft: var(--bg-soft);
   --color-surface: var(--surface);
-  --color-border: var(--border);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
+  --color-roof: var(--roof);
+  --color-line: var(--line);
+  --color-on-sky: var(--on-sky);
+  --color-on-sky-soft: var(--on-sky-soft);
 
   --font-sans: var(--font-source-serif);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-source-serif);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  --font-display: var(--font-fraunces);
 }
 
 html {
@@ -63,7 +66,6 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 ::selection {
@@ -71,485 +73,135 @@ body {
   color: var(--ink);
 }
 
-/* --- Spotlight cards ------------------------------------------------------
-   The pointer arrives as --gx / --gy, published by SpotlightArea as
-   percentages of the lit card's own box, so the gradient resolves against
-   that card and needs no viewport reference.
-
-   An earlier version used viewport pixels plus background-attachment: fixed.
-   That cannot survive here: the deck puts a transform on every card, and a
-   transformed ancestor re-points the reference box of a fixed background from
-   the viewport to itself, which would slide the highlight off the cursor by
-   however far the card sits down the page.
-
-   Everything is gated behind a fine pointer. The effect needs a hovering
-   cursor to mean anything at all. Off that gate, cards keep their plain
-   border and surface.
-
-   Colour comes from --accent rather than the upstream hue-rotation formula,
-   which spun the glow across the spectrum with pointer position. It follows
-   the theme for free, since --accent is already redefined under .dark. */
-
-@media (hover: hover) and (pointer: fine) {
-  [data-glow] {
-    --glow-size: 280px;
-    --glow-border: 1px;
-    position: relative;
-    background-image: radial-gradient(
-      var(--glow-size) var(--glow-size) at var(--gx, -100%) var(--gy, -100%),
-      color-mix(in oklab, var(--accent) 15%, transparent),
-      transparent
-    );
-    background-repeat: no-repeat;
-  }
-
-  /* A pill is a fraction of a card, so the card's 280px would wash the whole
-     thing evenly and the light would stop reading as a position. Note this has
-     to live here rather than as a utility on the element: the build strips
-     every @layer, so ordering decides, and Tailwind's utilities are emitted
-     well before this file's rules. Two attributes beat one on specificity. */
-  [data-glow][data-pill] {
-    --glow-size: 120px;
-  }
-
-  /* Both layers paint only in the border ring: two mask layers, one clipped
-     to the padding box and one to the border box, composited so the padding
-     box is punched out. */
-  [data-glow]::before,
-  [data-glow]::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    border: var(--glow-border) solid transparent;
-    background-repeat: no-repeat;
-    -webkit-mask:
-      linear-gradient(#fff 0 0) padding-box,
-      linear-gradient(#fff 0 0) border-box;
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#fff 0 0) padding-box,
-      linear-gradient(#fff 0 0) border-box;
-    mask-composite: exclude;
-  }
-
-  [data-glow]::before {
-    background-image: radial-gradient(
-      calc(var(--glow-size) * 0.8) calc(var(--glow-size) * 0.8) at
-        var(--gx, -100%) var(--gy, -100%),
-      var(--accent),
-      transparent 100%
-    );
-  }
-
-  /* A tighter, brighter core so the ring has a hot spot rather than reading
-     as one flat band of accent. */
-  [data-glow]::after {
-    background-image: radial-gradient(
-      calc(var(--glow-size) * 0.35) calc(var(--glow-size) * 0.35) at
-        var(--gx, -100%) var(--gy, -100%),
-      color-mix(in oklab, var(--accent) 45%, white),
-      transparent 100%
-    );
-  }
+/* Fraunces at its softest: rounded terminals, the storybook curve. */
+.font-display {
+  font-variation-settings: "SOFT" 100;
 }
 
-/* --- Card depth -----------------------------------------------------------
-   Depth cue for the cards sitting behind the front one, so the lit card reads
-   as the one being looked at.
-
-   brightness() rather than a scrim laid over the card. A scrim paints on top
-   of the copy, pulling text and card surface toward the same colour, so past
-   about 0.8 the text simply disappears into it. brightness multiplies instead,
-   so both drop together and the contrast inside the card survives: the card
-   goes dark and its words stay readable.
-
-   Dark mode runs deeper because it starts closer to black and has less range
-   to travel before a change registers. */
-
-.recede-1 {
-  filter: brightness(0.8);
+/* A card is a cloud: off-white, soft lift, no hairline. */
+.cloud-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
 }
 
-.recede-2 {
-  filter: brightness(0.58);
+/* Text set straight on a painted sky. */
+.on-sky {
+  color: var(--on-sky);
+  text-shadow: 0 1px 18px var(--sky-shadow);
 }
 
-.dark .recede-1 {
-  filter: brightness(0.62);
+/* --- Painted layers ---------------------------------------------------------
+   A layer fades in once it has been painted. The layer for the other mode is
+   not just transparent but hidden once its fade ends, so the GPU stops
+   compositing it. */
+.layer {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+.layer.ready.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease, visibility 0s;
 }
 
-.dark .recede-2 {
-  filter: brightness(0.34);
-}
-
-/* Rides along with the card's own movement between layers. The reduced-motion
-   block above already flattens every transition, so this needs no guard.
-
-   [data-glow] is in the selector for the front card, which carries no recede
-   class yet still has to ease its filter back on arrival. Pills are carved out:
-   this is a shorthand, so it resets transition-property to filter alone, and it
-   would win over their transition-colors. Same specificity, but @layer does not
-   survive the build and this file is emitted after the utilities. */
-.recede-1,
-.recede-2,
-[data-glow]:not([data-pill]) {
-  transition: filter 0.45s ease;
-}
-
-/* --- Lit card edge --------------------------------------------------------
-   A glowing line along the bottom of the front card only, faded in by Motion
-   once that card arrives. Deliberately outside the fine-pointer gate above:
-   unlike the spotlight this is not a hover effect.
-
-   The gradient fades out at both ends so the line never collides with the
-   rounded corners, and it runs from --accent through a warmer amber so the
-   centre reads yellow rather than flat orange. */
-
-.card-edge-glow {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 1.5px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--accent) 65%, #ffd27a) 18%,
-    color-mix(in oklab, var(--accent) 45%, #ffe6a8) 50%,
-    color-mix(in oklab, var(--accent) 65%, #ffd27a) 82%,
-    transparent
-  );
-  box-shadow:
-    0 0 10px color-mix(in oklab, var(--accent) 55%, transparent),
-    0 0 22px color-mix(in oklab, var(--accent) 30%, transparent);
-}
-
-.paper-surface {
-  position: relative;
-  background-image: radial-gradient(circle at 1px 1px, rgb(36 31 26 / 0.06) 1px, transparent 0);
-  background-size: 13px 13px;
-  box-shadow:
-    inset 0 1px 0 rgb(255 252 248 / 0.55),
-    0 16px 32px -20px rgb(36 31 26 / 0.22);
-}
-
-.dark .paper-surface {
-  background-image: radial-gradient(circle at 1px 1px, rgb(243 234 224 / 0.05) 1px, transparent 0);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 16px 32px -20px rgb(0 0 0 / 0.5);
-}
-
-/* --- Raised type ----------------------------------------------------------
-   For headings that sit on something busy rather than on flat ground. Skills
-   floats its title over a shader and a field of moving pills, where flat type
-   reads as pasted on top of the picture instead of standing in front of it.
-
-   Opt-in rather than part of SectionHeading, which four sections share. The
-   other three put their heading on plain ground, where a shadow has nothing to
-   lift away from and only muddies the letterforms.
-
-   The two themes need different shadows, not the same one at two strengths.
-   Light mode is dark ink on a bright field, so a soft dark blur reads purely as
-   depth. Dark mode is pale ink on a near-black field: the same blur also has to
-   carry separation, and the ground beneath it travels through a wider range of
-   values, so it runs deeper and slightly softer.
-
-   The subtitle sits a step behind the title in both, since ink-muted is already
-   the quieter voice and matching the title's shadow would flatten that order. */
-
-.type-raised h2 {
-  text-shadow: 0 1px 2px rgb(36 31 26 / 0.18);
-}
-
-.type-raised p {
-  text-shadow: 0 1px 2px rgb(36 31 26 / 0.12);
-}
-
-.dark .type-raised h2 {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
-}
-
-.dark .type-raised p {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.45);
-}
-
-/* --- Gradient button -------------------------------------------------------
-   Animated via registered custom properties: @property gives each value a type,
-   which is what lets the gradient origin and stops transition smoothly instead
-   of snapping. Declared at top level rather than inside `@layer base` (the
-   upstream source was written for Tailwind v3) since @property is not layered.
-
-   The sweep only reads if the bright zone actually changes corners. At rest the
-   origin sits off the top-right, so the button is lightest there and deepens
-   toward the bottom-left. Hover drives it to the bottom-left, so the highlight
-   travels the full diagonal while the far corner falls to near-black -- dark
-   overall, but with the gradient visibly moving rather than fading out.
-
-   Peach/ink values are fixed rather than token-driven: in dark mode --ink is
-   light, which would be unreadable on the orange fill. */
-
-@property --pos-x {
-  syntax: "<percentage>";
-  initial-value: 90%;
-  inherits: false;
-}
-
-@property --pos-y {
-  syntax: "<percentage>";
-  initial-value: -40%;
-  inherits: false;
-}
-
-@property --spread-x {
-  syntax: "<percentage>";
-  initial-value: 150%;
-  inherits: false;
-}
-
-@property --spread-y {
-  syntax: "<percentage>";
-  initial-value: 180.06%;
-  inherits: false;
-}
-
-@property --color-1 {
-  syntax: "<color>";
-  initial-value: #f7bc86;
-  inherits: false;
-}
-
-@property --color-2 {
-  syntax: "<color>";
-  initial-value: #f2a862;
-  inherits: false;
-}
-
-@property --color-3 {
-  syntax: "<color>";
-  initial-value: #ea9447;
-  inherits: false;
-}
-
-@property --color-4 {
-  syntax: "<color>";
-  initial-value: #e28233;
-  inherits: false;
-}
-
-@property --color-5 {
-  syntax: "<color>";
-  initial-value: #d97223;
-  inherits: false;
-}
-
-@property --stop-1 {
-  syntax: "<percentage>";
-  initial-value: 37.35%;
-  inherits: false;
-}
-
-@property --stop-2 {
-  syntax: "<percentage>";
-  initial-value: 61.36%;
-  inherits: false;
-}
-
-@property --stop-3 {
-  syntax: "<percentage>";
-  initial-value: 78.42%;
-  inherits: false;
-}
-
-@property --stop-4 {
-  syntax: "<percentage>";
-  initial-value: 89.52%;
-  inherits: false;
-}
-
-@property --stop-5 {
-  syntax: "<percentage>";
-  initial-value: 100%;
-  inherits: false;
-}
-
-@layer components {
-  .gradient-button {
-    @apply relative cursor-pointer appearance-none;
-    color: #241f1a;
-    background: radial-gradient(
-      var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
-      var(--color-1) var(--stop-1),
-      var(--color-2) var(--stop-2),
-      var(--color-3) var(--stop-3),
-      var(--color-4) var(--stop-4),
-      var(--color-5) var(--stop-5)
-    );
-    transition:
-      color 0.55s,
-      --pos-x 0.55s,
-      --pos-y 0.55s,
-      --spread-x 0.55s,
-      --spread-y 0.55s,
-      --color-1 0.55s,
-      --color-2 0.55s,
-      --color-3 0.55s,
-      --color-4 0.55s,
-      --color-5 0.55s,
-      --stop-1 0.55s,
-      --stop-2 0.55s,
-      --stop-3 0.55s,
-      --stop-4 0.55s,
-      --stop-5 0.55s;
-  }
-
-  .gradient-button-variant {
-    --color-1: #fbd0a4;
-    --color-2: #f6bb80;
-    --color-3: #f0a660;
-    --color-4: #e99347;
-    --color-5: #e08132;
-  }
-
-  /* Stops are spread wide so the warm-to-dark ramp spans the whole face; the
-     original tight clustering put every stop past 71% off the element, which
-     is what made hover read as a flat black fill. */
-  .gradient-button:hover {
-    --pos-x: 0%;
-    --pos-y: 130%;
-    --spread-x: 120%;
-    --spread-y: 160%;
-    --color-1: #ffb066;
-    --color-2: #e07a2a;
-    --color-3: #a3440a;
-    --color-4: #3d1a08;
-    --color-5: #0d0603;
-    --stop-1: 0%;
-    --stop-2: 20%;
-    --stop-3: 45%;
-    --stop-4: 75%;
-    --stop-5: 100%;
-    color: #fff;
-  }
-
-  .gradient-button-variant:hover {
-    --pos-x: 0%;
-    --pos-y: 125%;
-    --spread-x: 125%;
-    --spread-y: 165%;
-    --color-1: #ffc78c;
-    --color-2: #ef8b3c;
-    --color-3: #b04b0c;
-    --color-4: #46200a;
-    --color-5: #100704;
-    --stop-1: 0%;
-    --stop-2: 22%;
-    --stop-3: 48%;
-    --stop-4: 76%;
-    --stop-5: 100%;
-    color: #fff;
-  }
-}
-
-/* --- Diagonal marquee ------------------------------------------------------
-   Two copies of the same content sit in one track and the track slides by
-   exactly half its width, so the wrap point lands on the second copy's first
-   item and the loop has no seam. marquee-right is the same journey read
-   backwards rather than a negative duration, which browsers ignore.
-
-   Only `transform` animates, so each track lifts onto its own compositor
-   layer and the rows never touch layout.
-
-   The reduce block near the top of this file already collapses every
-   animation, but it does that by clamping duration, which would leave the
-   track resting wherever the single iteration ended. Killing the name instead
-   parks it at the first copy, fully legible and still. */
-
-@keyframes marquee-left {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
+/* --- Ambient motion (all compositor-only) -------------------------------- */
+@keyframes drift {
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translateX(-50%);
   }
 }
-
-@keyframes marquee-right {
-  from {
-    transform: translate3d(-50%, 0, 0);
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
   }
+  50% {
+    transform: translateY(var(--bob, -1.6%));
+  }
+}
+@keyframes flap {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes fly {
   to {
-    transform: translate3d(0, 0, 0);
+    transform: translateX(112vw) translateY(-30px);
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes wander {
+  to {
+    transform: translate(24px, -18px);
   }
 }
 
-.marquee-track {
-  animation: marquee-left var(--marquee-duration, 40s) linear infinite;
-  will-change: transform;
+.drift {
+  animation: drift 240s linear infinite;
+}
+.bob {
+  animation: bob 8s ease-in-out infinite;
+}
+.bird {
+  animation: fly 46s linear infinite;
+}
+.bird .wing-a {
+  animation: flap 0.5s steps(1) infinite;
+}
+.bird .wing-b {
+  animation: flap 0.5s steps(1) infinite reverse;
+  opacity: 0;
+}
+.firefly {
+  animation:
+    glow 3.2s ease-in-out infinite,
+    wander 9s ease-in-out infinite alternate;
 }
 
-.marquee-track-reverse {
-  animation-name: marquee-right;
+/* Birds by day, fireflies by night. */
+.day-only {
+  transition: opacity 1.2s ease;
+}
+.night-only {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.dark .day-only {
+  opacity: 0;
+}
+.dark .night-only {
+  opacity: 1;
 }
 
-/* Hovering anywhere along the band holds it, so a pill that catches the eye
-   can actually be read. Gated to real cursors: on touch, :hover latches on
-   first tap and would strand the row. */
-@media (hover: hover) and (pointer: fine) {
-  .marquee-row:hover .marquee-track {
-    animation-play-state: paused;
-  }
+/* Paused by the scene when it is off screen. */
+.paused,
+.paused * {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-/* The tilt runs rows off all four sides. Masking rather than stacking tinted
-   gradients over them keeps the fade correct in both themes for free, and
-   composites the vertical and horizontal ramps so the corners fall away too.
-   Without a mask the rows simply meet the band's border on a hard line, which
-   is a fine floor for browsers that lack mask-composite. */
-.marquee-field {
-  /* Overridable per instance: a band meant to butt up against its neighbours
-     wants the fade pulled in tight so rows reach the boundary and clip, while
-     a band floating on the page wants them dissolved well before it. */
-  --marquee-fade-y: 15%;
-  --marquee-fade-x: 10%;
-  -webkit-mask-image:
-    linear-gradient(
-      to bottom,
-      transparent,
-      #000 var(--marquee-fade-y),
-      #000 calc(100% - var(--marquee-fade-y)),
-      transparent
-    ),
-    linear-gradient(
-      to right,
-      transparent,
-      #000 var(--marquee-fade-x),
-      #000 calc(100% - var(--marquee-fade-x)),
-      transparent
-    );
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(
-      to bottom,
-      transparent,
-      #000 var(--marquee-fade-y),
-      #000 calc(100% - var(--marquee-fade-y)),
-      transparent
-    ),
-    linear-gradient(
-      to right,
-      transparent,
-      #000 var(--marquee-fade-x),
-      #000 calc(100% - var(--marquee-fade-x)),
-      transparent
-    );
-  mask-composite: intersect;
+  .layer.ready.on {
+    transition: none;
+  }
 }

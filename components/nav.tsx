@@ -2,103 +2,63 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { List, X, DownloadSimple } from "@phosphor-icons/react";
-import { Container } from "@/components/ui/container";
+import { List, X } from "@phosphor-icons/react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { navLinks, profile } from "@/lib/data";
 
+/* A cloud-pill floating over the scene: solid, never frosted glass, so it reads the
+   same over sky, cloud or meadow. */
 export function Nav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-sm">
-      <Container className="flex h-16 items-center justify-between">
-        <a
-          href="#hero"
-          aria-label={profile.name}
-          onClick={() => setOpen(false)}
-        >
-          <Image
-            src="/logo/light.png"
-            alt={profile.name}
-            width={305}
-            height={158}
-            priority
-            className="h-9 w-auto dark:hidden"
-          />
-          <Image
-            src="/logo/dark.png"
-            alt={profile.name}
-            width={305}
-            height={158}
-            priority
-            className="hidden h-9 w-auto dark:block"
-          />
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6 md:pt-4">
+      <div className="cloud-card pointer-events-auto mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 !rounded-full pl-5 pr-2">
+        <a href="#hero" aria-label={profile.name} onClick={() => setOpen(false)} className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-roof">
+          <Image src="/logo/light.png" alt="" width={305} height={158} priority className="h-8 w-auto" />
         </a>
 
-        <nav className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Sections" className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm text-ink-muted transition-colors hover:text-accent"
+              className="rounded-md text-[15px] text-ink-muted transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-roof"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <ThemeToggle />
-          <a
-            href={profile.cvUrl}
-            download
-            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-strong px-4 py-2 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90"
-          >
-            <DownloadSimple size={16} weight="bold" />
-            Download CV
-          </a>
-        </div>
-
-        <div className="flex items-center gap-2 lg:hidden">
-          <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="!size-10 !shadow-none" />
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="flex size-9 items-center justify-center rounded-full border border-border text-ink"
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="grid size-10 place-items-center rounded-full text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roof md:hidden"
           >
-            {open ? <X size={18} weight="bold" /> : <List size={18} weight="bold" />}
+            {open ? <X size={22} weight="bold" /> : <List size={22} weight="bold" />}
           </button>
         </div>
-      </Container>
+      </div>
 
-      {open ? (
-        <div className="border-t border-border bg-bg lg:hidden">
-          <Container className="flex flex-col gap-1 py-4">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm text-ink-muted transition-colors hover:bg-bg-soft hover:text-accent"
-              >
-                {link.label}
-              </a>
-            ))}
+      {open && (
+        <nav id="mobile-menu" aria-label="Sections" className="cloud-card pointer-events-auto mx-auto mt-2 max-w-5xl p-2 md:hidden">
+          {navLinks.map((link) => (
             <a
-              href={profile.cvUrl}
-              download
+              key={link.href}
+              href={link.href}
               onClick={() => setOpen(false)}
-              className="mt-2 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent to-accent-strong px-4 py-2.5 text-sm font-medium text-accent-foreground"
+              className="block rounded-2xl px-4 py-3 text-base text-ink focus-visible:outline-2 focus-visible:outline-roof"
             >
-              <DownloadSimple size={16} weight="bold" />
-              Download CV
+              {link.label}
             </a>
-          </Container>
-        </div>
-      ) : null}
+          ))}
+        </nav>
+      )}
     </header>
   );
 }

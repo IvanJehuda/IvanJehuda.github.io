@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Source_Serif_4 } from "next/font/google";
+import { Fraunces, Geist_Mono, Source_Serif_4 } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
-import { GrainOverlay } from "@/components/grain-overlay";
 import "./globals.css";
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+/* Headings: Fraunces at SOFT 100, the rounded storybook cut (see taste/ghibli-daylight). */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: "variable",
+  axes: ["SOFT", "opsz"],
 });
 
 const sourceSerif = Source_Serif_4({
@@ -32,13 +39,12 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistMono.variable} ${sourceSerif.variable} h-full antialiased`}
+      className={`${geistMono.variable} ${sourceSerif.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-bg text-ink">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           {children}
         </ThemeProvider>
-        <GrainOverlay />
       </body>
     </html>
   );

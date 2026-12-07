@@ -1,5 +1,6 @@
 import { Nav } from "@/components/nav";
 import { Hero } from "@/components/hero";
+import { CompanionHouse } from "@/components/companion-house";
 import { Projects } from "@/components/projects";
 import { Skills } from "@/components/skills";
 import { Experience } from "@/components/experience";
@@ -20,6 +21,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <CompanionHouse />
     </>
   );
 }
