@@ -7,7 +7,7 @@ import { rng, type PaintJob } from "@/lib/paint/core";
 import { PALETTES, type Mode } from "@/lib/paint/palettes";
 import { LIFTOFF, progress, useScrollFrame } from "@/lib/scene/scroll";
 import { useMotionAllowed } from "@/lib/scene/hooks";
-import { PaintedLayers, type Painter } from "@/components/scene/painted-layers";
+import { PaintedLayers } from "@/components/scene/painted-layers";
 import { LiveCanvas, type LiveMaker } from "@/components/scene/live-canvas";
 import { Island } from "@/components/scene/island";
 import { Birds, Fireflies } from "@/components/scene/ambient";
