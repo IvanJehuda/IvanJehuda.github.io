@@ -27,12 +27,22 @@ export function LiveCanvas({ make, className = "", style }: { make: LiveMaker; c
   const modeRef = useRef(mode);
   const once = useRef<(() => void) | null>(null);
 
+  // Nothing is allocated until the layer is first on screen; after that the canvas keeps
+  // its size and pixels, and only the loop starts and stops.
+  const sized = useRef("");
+  const drawRef = useRef<ReturnType<LiveMaker> | null>(null);
   useEffect(() => {
     const c = ref.current;
-    if (!c || !w || !h) return;
+    if (!c || !w || !h || !inView) return;
     const d = crispDpr();
-    const ctx = sizeCanvas(c, w, h, d);
-    const draw = make(w, h, d);
+    const key = `${w}x${h}x${d}`;
+    if (sized.current !== key) {
+      sizeCanvas(c, w, h, d);
+      drawRef.current = make(w, h, d);
+      sized.current = key;
+    }
+    const ctx = c.getContext("2d")!;
+    const draw = drawRef.current!;
     const loop = createLiveLoop((t) => {
       ctx.setTransform(d, 0, 0, d, 0, 0);
       ctx.clearRect(0, 0, w, h);
@@ -40,7 +50,7 @@ export function LiveCanvas({ make, className = "", style }: { make: LiveMaker; c
     });
     once.current = loop.drawOnce;
     loop.drawOnce();
-    if (!reduced && inView && visible) loop.start();
+    if (!reduced && visible) loop.start();
     return () => loop.stop();
   }, [w, h, make, reduced, inView, visible]);
 

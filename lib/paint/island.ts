@@ -53,13 +53,11 @@ function* rockUnderside(ctx: Ctx, P: Tones, r: () => number, left: number, right
   down.addColorStop(1, "rgba(100,58,108,.65)");
   ctx.fillStyle = down;
   ctx.fillRect(left, top, span, depth + 10);
-  ctx.filter = "blur(.6px)";
   const cx = (left + right) / 2;
   for (let i = 0; i < 220 * (span / 336); i++) {
     const x = left + 6 + r() * (span - 12), y = top + 8 + r() * depth * 0.95, lit = 1 - (x - left) / span;
     dab(ctx, x, y, 1.5 + r() * 4, 6 + r() * 14, lit > 0.6 && r() < 0.7 ? P.rim : r() < 0.55 ? P.rockDark : "#643a6c", 0.1 + r() * 0.2, (x - cx) / 900);
   }
-  ctx.filter = "none";
   ctx.strokeStyle = P.rockDark;
   ctx.lineCap = "round";
   for (let i = 0; i < 16 * (span / 336); i++) {
@@ -155,7 +153,6 @@ export function* paintIsland(ctx: Ctx, size: number, mode: Mode, variant: Island
   ctx.fill();
   ctx.save();
   ctx.clip();
-  ctx.filter = "blur(.8px)";
   for (let i = 0; i < 40; i++) dab(ctx, tx - tw / 2 + r() * tw, tTop + r() * (tBase - tTop), 3 + r() * 5, 2 + r() * 3, r() < 0.5 ? "#e2d3ac" : "#f6eed6", P.mottle);
   ctx.restore();
   windows.push([tx - 4, 136, 12, 20]);
@@ -224,9 +221,7 @@ export function* paintIsland(ctx: Ctx, size: number, mode: Mode, variant: Island
   ctx.fill(wallPath);
   ctx.save();
   ctx.clip(wallPath);
-  ctx.filter = "blur(1px)";
   for (let i = 0; i < 70; i++) dab(ctx, gx + r() * gw, ridge + r() * (base - ridge), 3 + r() * 7, 2 + r() * 4, ["#f6eed6", "#e2d3ac", "#d9caa4"][(r() * 3) | 0], P.mottle);
-  ctx.filter = "none";
   const es = ctx.createLinearGradient(0, ridge, 0, ridge + 40);
   es.addColorStop(0, "rgba(100,58,108,.35)");
   es.addColorStop(1, "rgba(100,58,108,0)");
@@ -297,7 +292,6 @@ export function* paintIsland(ctx: Ctx, size: number, mode: Mode, variant: Island
   ctx.globalAlpha = 1;
   ctx.fillStyle = rs;
   ctx.fill(roof);
-  ctx.filter = "blur(1px)";
   for (let i = 0; i < 18; i++) dab(ctx, gx + gw / 2 + r() * (gw / 2 + depth), ridge + r() * 40, 2 + r() * 4, 1 + r() * 2, P.moss, 0.45);
   ctx.restore();
   ctx.globalAlpha = 1;

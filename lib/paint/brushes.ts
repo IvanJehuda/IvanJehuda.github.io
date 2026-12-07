@@ -14,6 +14,38 @@ export function dab(ctx: Ctx, x: number, y: number, rx: number, ry: number, colo
   ctx.fill();
 }
 
+/* A soft-edged dab: a radial gradient from the colour to the same colour at zero alpha.
+   It stands in for a blurred dab. Canvas filters (ctx.filter = blur) make every single
+   draw a separate offscreen pass on the GPU, and a few hundred of them queue up enough
+   work to stall the page; a gradient fill costs no more than a plain one. */
+const clear = new Map<string, string>();
+function transparent(color: string) {
+  let c = clear.get(color);
+  if (!c) {
+    const hex = color.replace("#", "");
+    const n = parseInt(hex.length === 3 ? hex.split("").map((x) => x + x).join("") : hex, 16);
+    c = `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},0)`;
+    clear.set(color, c);
+  }
+  return c;
+}
+export function softDab(ctx: Ctx, x: number, y: number, rx: number, ry: number, color: string, alpha: number, rot = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (rot) ctx.rotate(rot);
+  ctx.scale(Math.max(0.1, rx), Math.max(0.1, ry));
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, color);
+  g.addColorStop(0.55, color);
+  g.addColorStop(1, transparent(color));
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(0, 0, 1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 let grainTile: HTMLCanvasElement | null = null;
 function tile() {
   if (grainTile) return grainTile;
@@ -58,10 +90,7 @@ export function gradient(ctx: Ctx, y0: number, y1: number, stops: Stops) {
 
 /** Brush streaks dragged sideways across the sky. */
 export function streaks(ctx: Ctx, w: number, h: number, r: () => number, n: number, color: string) {
-  ctx.save();
-  ctx.filter = "blur(8px)";
-  for (let i = 0; i < n; i++) dab(ctx, r() * w, r() * h, 80 + r() * 200, 6 + r() * 12, color, 0.12 + r() * 0.16, (r() - 0.5) * 0.2);
-  ctx.restore();
+  for (let i = 0; i < n; i++) softDab(ctx, r() * w, r() * h, 90 + r() * 210, 9 + r() * 14, color, 0.14 + r() * 0.16, (r() - 0.5) * 0.2);
   ctx.globalAlpha = 1;
 }
 
@@ -118,19 +147,22 @@ export function cloud(ctx: Ctx, cx: number, cy: number, w: number, h: number, r:
     shape.arc(x, y, rad, 0, Math.PI * 2);
   }
   shape.roundRect(cx - w * 0.47, cy - h * 0.06, w * 0.94, h * 0.2, h * 0.1);
+  // the silhouette, with a thin soft stroke over its edge in place of a blur
   ctx.save();
-  ctx.filter = "blur(1.5px)";
   ctx.globalAlpha = 1;
-  ctx.fillStyle = gradient(ctx, top, bottom, [[0, t.lit], [0.45, t.body], [1, t.shade]]);
+  ctx.fillStyle = ctx.strokeStyle = gradient(ctx, top, bottom, [[0, t.lit], [0.45, t.body], [1, t.shade]]);
   ctx.fill(shape);
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 2.5;
+  ctx.stroke(shape);
   ctx.restore();
+  // form: soft light on the upper left of each big lobe, soft shade under it
   ctx.save();
   ctx.clip(shape);
-  ctx.filter = `blur(${Math.max(6, h * 0.06)}px)`;
   for (const [x, y, rad] of lobes) {
     if (rad < h * 0.14) continue;
-    dab(ctx, x + rad * 0.25, y + rad * 0.55, rad * 0.8, rad * 0.35, t.shade, 0.35);
-    dab(ctx, x - rad * 0.25, y - rad * 0.45, rad * 0.55, rad * 0.3, t.lit, 0.7, -0.3);
+    softDab(ctx, x + rad * 0.25, y + rad * 0.55, rad * 1.05, rad * 0.5, t.shade, 0.4);
+    softDab(ctx, x - rad * 0.25, y - rad * 0.45, rad * 0.75, rad * 0.45, t.lit, 0.8, -0.3);
   }
   ctx.restore();
   ctx.globalAlpha = 1;
@@ -179,14 +211,11 @@ export function* paintMeadow(
   ctx.globalAlpha = 1;
   ctx.fillStyle = gradient(ctx, y0, y0 + h, o.base ?? [[0, p.field[0]], [0.35, p.field[1]], [1, p.field[2]]]);
   ctx.fillRect(x0, y0, w, h);
-  ctx.save();
-  ctx.filter = "blur(3px)";
   const drifts = o.drifts ?? 260;
   for (let i = 0; i < drifts; i++) {
     const k = r(), y = y0 + 4 + k * h;
-    dab(ctx, x0 + r() * w, y, 16 + k * 70 + r() * 30, 2 + k * 8, p.flowers[r() < 0.7 ? 1 : 0], 0.28 + r() * 0.2);
+    softDab(ctx, x0 + r() * w, y, 20 + k * 76 + r() * 30, 3 + k * 10, p.flowers[r() < 0.7 ? 1 : 0], 0.32 + r() * 0.2);
   }
-  ctx.restore();
   yield;
   const n = Math.round(w * h * o.density);
   for (let i = 0; i < n; i++) {
@@ -283,4 +312,52 @@ export function drawGrass(ctx: Ctx, g: Grass, t: number, p: ScenePalette, night:
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
+
+/* ---------- tiles ----------
+   Painted once at a small size and repeated as a background. Every mark that crosses an
+   edge is drawn again on the opposite side, so the repeat has no seams. */
+
+function wrapped(size: number, x: number, y: number, reach: number, draw: (x: number, y: number) => void) {
+  for (const dx of [0, -size, size]) {
+    if (dx && Math.abs(x + dx - size / 2) > size / 2 + reach) continue;
+    for (const dy of [0, -size, size]) {
+      if (dy && Math.abs(y + dy - size / 2) > size / 2 + reach) continue;
+      draw(x + dx, y + dy);
+    }
+  }
+}
+
+/** The meadow seen from above: round clumps of flowers and short grass strokes, on a
+    transparent tile that sits over the band's gradient. */
+export function* paintMeadowTile(ctx: Ctx, size: number, p: ScenePalette, seed: number): PaintJob {
+  const r = rng(seed);
+  for (let i = 0; i < Math.round((size * size) / 9000); i++) {
+    const x = r() * size, y = r() * size, rad = 10 + r() * 34, col = p.flowers[(r() * p.flowers.length) | 0];
+    const petals = Array.from({ length: 14 }, () => [(r() - 0.5) * rad * 2, (r() - 0.5) * rad, 1.4 + r() * 2.4, 1.2 + r() * 2] as const);
+    wrapped(size, x, y, rad + 6, (cx, cy) => petals.forEach(([ox, oy, rx, ry]) => dab(ctx, cx + ox, cy + oy, rx, ry, col, 0.75)));
+  }
+  yield;
+  ctx.lineCap = "round";
+  for (let i = 0; i < Math.round((size * size) / 1400); i++) {
+    const x = r() * size, y = r() * size, a = r() * Math.PI, c = p.grass[(r() * 4) | 0], lw = 1 + r();
+    wrapped(size, x, y, 8, (sx, sy) => {
+      ctx.globalAlpha = 0.35;
+      ctx.strokeStyle = c;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + Math.cos(a) * 6, sy + Math.sin(a) * 3);
+      ctx.stroke();
+    });
+  }
+  ctx.globalAlpha = 1;
+}
+
+/** A tile of stars for night skies; empty by day. */
+export function* paintStarTile(ctx: Ctx, size: number, night: boolean, seed: number): PaintJob {
+  if (!night) return;
+  const r = rng(seed);
+  for (let i = 0; i < size / 5; i++) dab(ctx, r() * size, r() * size, 0.5 + r() * 0.9, 0.5 + r() * 0.9, r() < 0.15 ? "#ffe9b8" : "#eef2ff", 0.3 + r() * 0.6);
+  yield;
 }

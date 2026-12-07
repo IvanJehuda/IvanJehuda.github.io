@@ -1,56 +1,8 @@
-"use client";
-
 import Image from "next/image";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
-import { cloud, gradient, grain, streaks } from "@/lib/paint/brushes";
-import { rng, type PaintJob } from "@/lib/paint/core";
-import { paintRock, ROCK_BOX } from "@/lib/paint/island";
-import { PALETTES, type Mode, type Stops } from "@/lib/paint/palettes";
-import { PaintedLayers, type Painter } from "@/components/scene/painted-layers";
+import { ROCK_BOX } from "@/lib/paint/island";
+import { ProjectsBackdrop, RockBackdrop } from "@/components/scene/projects-scene";
 import { projects, type Project } from "@/lib/data";
-
-/* Above the clouds. The band opens on the cloud sea left behind by lift-off, holds a
-   high open sky where the projects float on their rocks, and closes on a thick cloud
-   wall, the one the journey goes down through next. */
-const BAND: Record<Mode, Stops> = {
-  day: [[0, "#f4e4e8"], [0.05, "#d9ebf0"], [0.3, "#8fc8e0"], [0.62, "#56aab4"], [0.88, "#9fd2e6"], [1, "#eef0f2"]],
-  night: [[0, "#6e6fa3"], [0.05, "#5b5f93"], [0.3, "#34497f"], [0.62, "#1b2f5e"], [0.88, "#34497f"], [1, "#6e6fa3"]],
-};
-
-function* paintBand(ctx: CanvasRenderingContext2D, w: number, h: number, mode: Mode): PaintJob {
-  const p = PALETTES[mode], r = rng(303), night = mode === "night";
-  ctx.fillStyle = gradient(ctx, 0, h, BAND[mode]);
-  ctx.fillRect(0, 0, w, h);
-  if (night) {
-    for (let i = 0; i < h / 4; i++) {
-      ctx.globalAlpha = 0.3 + r() * 0.6;
-      ctx.fillStyle = r() < 0.15 ? "#ffe9b8" : "#eef2ff";
-      ctx.beginPath();
-      ctx.arc(r() * w, 0.08 * h + r() * h * 0.75, 0.5 + r() * 1, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-  streaks(ctx, w, h, r, Math.round(h / 120), p.streak);
-  yield;
-  // the cloud sea at the top, continuing the hero's
-  for (let x = -w * 0.1; x < w * 1.1; x += w * (0.18 + r() * 0.08)) cloud(ctx, x, h * 0.012 + r() * 30, w * (0.26 + r() * 0.1), 150, r, p.cloud);
-  yield;
-  // small clouds drifting between the islands
-  for (let i = 0; i < Math.round(h / 420); i++) {
-    cloud(ctx, r() * w, h * (0.12 + r() * 0.7), w * (0.08 + r() * 0.08), 46 + r() * 30, r, p.cloudFar);
-    if (i % 3 === 2) yield;
-  }
-  // the cloud wall at the bottom, thickening row by row
-  for (let row = 0; row < 4; row++) {
-    const y = h - 260 + row * 70, ch = 120 + row * 30;
-    for (let x = -w * 0.1; x < w * 1.1; x += w * (0.2 + r() * 0.08)) cloud(ctx, x, y, w * (0.3 + r() * 0.12), ch, r, row < 2 ? p.cloudFar : p.cloud);
-    yield;
-  }
-  grain(ctx, w, h, 0.06);
-}
-
-const paintRocks: Painter[] = Array.from({ length: 12 }, (_, i) => (ctx, w, _h, mode) => paintRock(ctx, w, mode, 140 + i * 37));
 
 function Tags({ tags }: { tags: string[] }) {
   return (
@@ -137,7 +89,7 @@ function ProjectIsland({ project, index }: { project: Project; index: number }) 
         className={`relative z-0 mx-auto -mt-[11%] w-[88%] ${wide ? "lg:-mt-[9%] lg:w-[78%]" : ""}`}
         style={{ aspectRatio: `${ROCK_BOX.w} / ${ROCK_BOX.h}` }}
       >
-        <PaintedLayers id={`rock-${index}`} paint={paintRocks[index % paintRocks.length]} dpr="crisp" className="inset-0" />
+        <RockBackdrop index={index} />
       </div>
     </li>
   );
@@ -150,7 +102,7 @@ export function Projects() {
         aria-hidden="true"
         className="absolute inset-0 bg-[linear-gradient(#f4e4e8,#d9ebf0_5%,#8fc8e0_30%,#56aab4_62%,#9fd2e6_88%,#eef0f2)] dark:bg-[linear-gradient(#6e6fa3,#5b5f93_5%,#34497f_30%,#1b2f5e_62%,#34497f_88%,#6e6fa3)]"
       />
-      <PaintedLayers id="projects-band" paint={paintBand} className="inset-0" />
+      <ProjectsBackdrop />
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <h2 className="font-display text-[40px] text-ink dark:text-on-sky font-medium leading-tight tracking-[-0.02em] md:text-[56px] md:leading-[60px]">
           Selected Works

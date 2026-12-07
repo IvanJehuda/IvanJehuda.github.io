@@ -70,7 +70,12 @@ export function createPaintQueue(sliceMs = 8): PaintQueue {
         if (!next) return true;
         e.current = next();
       }
-      if (e.current.next().done) {
+      const t0 = performance.now();
+      const done = e.current.next().done;
+      const ms = performance.now() - t0;
+      if (ms > 12 && typeof window !== "undefined" && (window as unknown as { __paintLog?: unknown[] }).__paintLog)
+        (window as unknown as { __paintLog: unknown[] }).__paintLog.push([e.key, Math.round(ms)]);
+      if (done) {
         e.current = undefined;
         continue;
       }

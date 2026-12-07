@@ -1,67 +1,82 @@
-import {
-  EnvelopeSimple,
-  Phone,
-  GithubLogo,
-  LinkedinLogo,
-  ArrowRight,
-} from "@phosphor-icons/react/dist/ssr";
-import { Container } from "@/components/ui/container";
-import { Reveal } from "@/components/reveal";
-import { GradientButton } from "@/components/ui/gradient-button";
+import { ArrowRight, DownloadSimple, EnvelopeSimple, GithubLogo, LinkedinLogo, Phone } from "@phosphor-icons/react/dist/ssr";
+import { LANDING_HORIZON as HZ } from "@/lib/scene/layout";
+import { LandingBackdrop, LandingGrass } from "@/components/scene/landing-scene";
+import { Island } from "@/components/scene/island";
+import { Fireflies } from "@/components/scene/ambient";
 import { profile } from "@/lib/data";
 
 export function Contact() {
-  const socialLinks = [
-    profile.github ? { label: "GitHub", url: profile.github, icon: GithubLogo } : null,
-    profile.linkedin ? { label: "LinkedIn", url: profile.linkedin, icon: LinkedinLogo } : null,
-  ].filter((link): link is { label: string; url: string; icon: typeof GithubLogo } => link !== null);
+  const rows = [
+    { icon: EnvelopeSimple, label: profile.email, href: `mailto:${profile.email}` },
+    { icon: Phone, label: profile.phone, href: `tel:${profile.phone.replace(/[^+\d]/g, "")}` },
+    profile.github ? { icon: GithubLogo, label: "GitHub", href: profile.github, external: true } : null,
+    profile.linkedin ? { icon: LinkedinLogo, label: "LinkedIn", href: profile.linkedin, external: true } : null,
+  ].filter(Boolean) as { icon: typeof Phone; label: string; href: string; external?: boolean }[];
 
+  // On a phone the card stacks above the house, so the scene runs taller to keep the
+  // horizon (and the house standing on it) below the card.
   return (
-    <section id="contact" className="border-t border-border py-16 text-center md:py-24">
-      <Container>
-        <Reveal>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-ink md:text-4xl">
+    <section id="contact" className="relative min-h-[1480px] overflow-hidden md:min-h-[max(100svh,760px)]">
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(#2878a3,#8fc8e0_40%,#eedee1_58%,#a9d159_58.2%,#6aa15f)] dark:bg-[linear-gradient(#0d1834,#34497f_40%,#77709d_58%,#2e4a4d_58.2%,#1c3034)]" />
+      <LandingBackdrop />
+      {/* touching down: the meadow seen from above gives way to the sky seen from the ground */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-40 bg-linear-to-b from-[#9fca5c] to-transparent dark:from-[#283f3e]" />
+
+      {/* the house, landed; its door is the way in */}
+      <div
+        className="absolute left-1/2 w-(--iw) -translate-x-1/2 [--iw:min(78vw,340px)] md:left-[56%] md:translate-x-0 md:[--iw:min(34vw,420px)]"
+        style={{ top: `calc(${HZ * 100}% + 7% - var(--iw) * 0.535)` }}
+      >
+        <div className="relative">
+          <Island id="landing-island" variant="landed" className="w-full" />
+          <a
+            href={`mailto:${profile.email}`}
+            className="group absolute left-[44.2%] top-[38%] h-[10%] w-[6%] rounded-t-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-roof"
+          >
+            <span className="cloud-card absolute bottom-[calc(100%+14px)] left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap !rounded-full px-4 py-2 text-[15px] font-semibold text-ink transition-transform duration-300 group-hover:-translate-y-1">
+              Say hello
+              <ArrowRight size={14} weight="bold" />
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <LandingGrass />
+      <Fireflies className="inset-x-0 bottom-0 top-[50%]" seed={18} />
+
+      <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-32 md:px-8 md:pt-36">
+        <div className="cloud-card max-w-md p-7">
+          <h2 className="font-display text-[36px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[44px]">
             Let&apos;s build something.
           </h2>
-          <p className="mx-auto mt-4 max-w-[50ch] text-base leading-relaxed text-ink-muted">
-            Open to opportunities in AI engineering, security research, and software quality.
-            Reach out and I&apos;ll get back to you.
+          <p className="mt-3 text-[17px] leading-relaxed text-ink-muted">
+            Open to opportunities in AI engineering, security research, and software quality. Knock on the door, or write
+            directly.
           </p>
-        </Reveal>
-
-        <Reveal delay={0.1}>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <GradientButton asChild>
-              <a href={`mailto:${profile.email}`}>
-                <EnvelopeSimple size={16} weight="bold" />
-                Email Me
-                <ArrowRight size={16} weight="bold" />
-              </a>
-            </GradientButton>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.15}>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-ink-muted">
-            <span className="flex items-center gap-2">
-              <Phone size={16} className="text-accent" />
-              {profile.phone}
-            </span>
-            {socialLinks.map(({ label, url, icon: Icon }) => (
-              <a
-                key={label}
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-2 transition-colors hover:text-accent"
-              >
-                <Icon size={16} />
-                {label}
-              </a>
+          <ul className="mt-5 space-y-1">
+            {rows.map(({ icon: Icon, label, href, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  className="flex items-center gap-3 rounded-xl px-2 py-2 text-[16px] text-ink transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-roof"
+                >
+                  <Icon size={20} weight="duotone" className="text-accent" />
+                  {label}
+                </a>
+              </li>
             ))}
-          </div>
-        </Reveal>
-      </Container>
+          </ul>
+          <a
+            href={profile.cvUrl}
+            download
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[15px] font-semibold text-accent-foreground transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-roof"
+          >
+            <DownloadSimple size={16} weight="bold" />
+            Download CV
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

@@ -65,11 +65,13 @@ export function PaintedLayers({
     return () => MODES.forEach((m) => paintQueue.cancel(`${id}:${m}`));
   }, [near, w, h, id, dpr]);
 
-  // Switched mode before that mode finished painting: finish it now rather than show nothing.
+  // Switched mode before that mode finished painting: finish it now rather than show
+  // nothing. Only on a real switch: on first approach the queue paints in idle slices.
   useEffect(() => {
+    if (modeRef.current === mode) return;
     modeRef.current = mode;
-    if (near) paintQueue.flush((k) => k === `${id}:${mode}`);
-  }, [mode, near, id]);
+    paintQueue.flush((k) => k === `${id}:${mode}`);
+  }, [mode, id]);
 
   return (
     <div ref={box} aria-hidden="true" className={`pointer-events-none absolute ${className}`} style={style}>
