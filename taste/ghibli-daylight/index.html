@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Ghibli daylight</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..600,0..100&family=Geist+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root { --canvas: #e9ecec; --canvas-ink: #5f6b70; }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #fefff9;
+    --taste-cream: #faeed8;
+    --taste-sky: #2878a3;
+    --taste-sky-pale: #bfe4f5;
+    --taste-blush: #f0abb0;
+    --taste-ink: #224053;
+    --taste-plum: #643a6c;
+    --taste-meadow: #a9d159;
+    --taste-roof: #e17a66;
+    --taste-flower: #f585cf;
+    --taste-display: "Fraunces", Georgia, serif;
+    --taste-serif: "Source Serif 4", Georgia, serif;
+  }
+</style>
+<script src="canvas.js"></script>
+<script>
+  /* Shared brushes for the painted pieces. Seeded, so every redraw paints the same scene. */
+  window.paint = (() => {
+    const rng = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 }
+    function fit(canvas, draw) {
+      const run = () => {
+        const w = canvas.clientWidth, h = canvas.clientHeight
+        if (!w || !h) return
+        const d = Math.min(2, window.devicePixelRatio || 1)
+        canvas.width = Math.round(w * d); canvas.height = Math.round(h * d)
+        const ctx = canvas.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0)
+        draw(ctx, w, h)
+      }
+      const ro = new ResizeObserver(run); ro.observe(canvas); run()
+      return () => ro.disconnect()
+    }
+    function sky(ctx, w, h, stops) {
+      const g = ctx.createLinearGradient(0, 0, 0, h)
+      stops.forEach(([o, c]) => g.addColorStop(o, c)); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h)
+    }
+    /* Brush streaks across the sky, the way the poster drags thin paint sideways. */
+    function streaks(ctx, w, h, r, n, color) {
+      ctx.save(); ctx.filter = 'blur(6px)'; ctx.fillStyle = color
+      for (let i = 0; i < n; i++) {
+        ctx.globalAlpha = .12 + r() * .18
+        ctx.beginPath(); ctx.ellipse(r() * w, r() * h, 60 + r() * 140, 6 + r() * 10, (r() - .5) * .3, 0, 7); ctx.fill()
+      }
+      ctx.restore()
+    }
+    /* A cumulus: a soft base, then lobes back to front, each lit from the upper left,
+       warm cream on top, blush in the body, lilac-plum underneath. */
+    function cloud(ctx, cx, cy, w, h, r, tones) {
+      const t = Object.assign({ lit: '#fff0db', body: '#f4e4e8', shade: '#c9b1b9' }, tones)
+      // One silhouette, not a stack of balls: every lobe goes into a single path, so no
+      // circle edge shows inside the mass. The base is flattened, as cumulus are.
+      const lobes = [], shape = new Path2D()
+      const n = Math.max(6, Math.round(w / 26))
+      for (let i = 0; i < n; i++) {
+        const k = i / (n - 1), arch = Math.pow(Math.sin(k * Math.PI), .8)
+        const rad = h * (.16 + .3 * arch) * (.7 + r() * .6)
+        lobes.push([cx - w / 2 + k * w + (r() - .5) * 14, cy - arch * h * .3 + (r() - .5) * h * .12, rad])
+      }
+      for (let i = 0; i < n; i++) {
+        const k = .15 + r() * .7, arch = Math.sin(k * Math.PI)
+        lobes.push([cx - w / 2 + k * w, cy - arch * h * (.4 + r() * .2), h * (.1 + r() * .16)])
+      }
+      // lobes stop at the base line instead of being cut there, so the flat bottom stays soft
+      const top = cy - h * .75, bottom = cy + h * .14
+      for (const l of lobes) l[2] = Math.max(4, Math.min(l[2], bottom - l[1]))
+      for (const [x, y, rad] of lobes) { shape.moveTo(x + rad, y); shape.arc(x, y, rad, 0, Math.PI * 2) }
+      shape.roundRect(cx - w * .47, cy - h * .06, w * .94, h * .2, h * .1)
+      ctx.save()
+      // body: lit cream at the crown, blush through the middle, lilac-plum at the flat base
+      ctx.filter = 'blur(1.5px)'
+      const g = ctx.createLinearGradient(0, top, 0, bottom)
+      g.addColorStop(0, t.lit); g.addColorStop(.45, t.body); g.addColorStop(1, t.shade)
+      ctx.fillStyle = g; ctx.fill(shape)
+      ctx.restore()
+      // form: soft light on the upper left of each big lobe, soft shade under it, both
+      // heavily blurred and clipped to the silhouette, so they read as paint, not spheres
+      ctx.save(); ctx.clip(shape)
+      ctx.filter = 'blur(' + Math.max(6, h * .06) + 'px)'
+      for (const [x, y, rad] of lobes) {
+        if (rad < h * .14) continue
+        ctx.globalAlpha = .35; ctx.fillStyle = t.shade
+        ctx.beginPath(); ctx.ellipse(x + rad * .25, y + rad * .55, rad * .8, rad * .35, 0, 0, 7); ctx.fill()
+        ctx.globalAlpha = .7; ctx.fillStyle = t.lit
+        ctx.beginPath(); ctx.ellipse(x - rad * .25, y - rad * .45, rad * .55, rad * .3, -.3, 0, 7); ctx.fill()
+      }
+      ctx.restore()
+    }
+    /* Grass, then dabs of flower colour that grow and thicken toward the viewer. */
+    function meadow(ctx, x0, y0, w, h, r, density, dabsOnly) {
+      if (!dabsOnly) {
+        const g = ctx.createLinearGradient(0, y0, 0, y0 + h)
+        g.addColorStop(0, '#d4e28e'); g.addColorStop(.35, '#a9d159'); g.addColorStop(1, '#6aa15f')
+        ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h)
+      }
+      const flowers = ['#f585cf', '#eebbc2', '#f0abb0', '#fefff9', '#a99ad6', '#e6d24a', '#e9a0c8', '#f585cf']
+      const n = Math.round(w * h * density)
+      for (let i = 0; i < n; i++) {
+        const k = Math.pow(r(), .8), y = y0 + k * h, x = x0 + r() * w, s = .5 + k * 3.4
+        if (r() < .42) {
+          ctx.globalAlpha = .5; ctx.strokeStyle = r() < .5 ? '#5b8448' : '#8fbf4f'; ctx.lineWidth = .6 + k * 1.3
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (r() - .5) * s * 2, y - s * 2.6); ctx.stroke()
+        } else {
+          ctx.globalAlpha = .7 + r() * .3; ctx.fillStyle = flowers[(r() * flowers.length) | 0]
+          ctx.beginPath(); ctx.ellipse(x, y, s * 1.25, s * .75, (r() - .5) * .6, 0, 7); ctx.fill()
+        }
+      }
+      ctx.globalAlpha = 1
+    }
+    /* Paper grain over everything, in overlay, so the flats never read as screen colour. */
+    function grain(ctx, w, h, r, alpha) {
+      const n = document.createElement('canvas'); n.width = n.height = 128
+      const c = n.getContext('2d'), img = c.createImageData(128, 128)
+      for (let i = 0; i < img.data.length; i += 4) { const v = 128 + (r() - .5) * 110; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255 }
+      c.putImageData(img, 0, 0)
+      ctx.save(); ctx.globalAlpha = alpha; ctx.globalCompositeOperation = 'overlay'
+      ctx.fillStyle = ctx.createPattern(n, 'repeat'); ctx.fillRect(0, 0, w, h); ctx.restore()
+    }
+    /* The field cottage, painted the way a background artist would: mottled lime plaster
+       with stone quoins, a terracotta roof laid tile by tile with moss in the courses, an
+       arched fanlight over a plank door, and ivy climbing the corners. (cx, cy) is the
+       middle of its foot; s scales it. */
+    function cottage(ctx, cx, cy, s, r) {
+      const W = 96 * s, H = 64 * s, left = cx - W / 2, top = cy - H
+      const peak = cy - H - 44 * s, eave = top + 4 * s
+      const dab = (x, y, rx, ry, c, a) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, (r() - .5) * .8, 0, 7); ctx.fill() }
+      ctx.save()
+      // wall: plaster base, then mottling, a cool band under the eave, plum shade on the right
+      const wall = new Path2D(); wall.rect(left, top, W, H)
+      ctx.fillStyle = '#ebe1c3'; ctx.fill(wall)
+      ctx.save(); ctx.clip(wall); ctx.filter = 'blur(' + (1.2 * s) + 'px)'
+      for (let i = 0; i < 70; i++) dab(left + r() * W, top + r() * H, (3 + r() * 7) * s, (2 + r() * 4) * s, ['#f6eed6', '#e2d3ac', '#d9caa4', '#efe6cc'][(r() * 4) | 0], .55)
+      ctx.filter = 'none'
+      const eaveShade = ctx.createLinearGradient(0, top, 0, top + 14 * s)
+      eaveShade.addColorStop(0, 'rgba(100,58,108,.35)'); eaveShade.addColorStop(1, 'rgba(100,58,108,0)')
+      ctx.globalAlpha = 1; ctx.fillStyle = eaveShade; ctx.fillRect(left, top, W, 14 * s)
+      const side = ctx.createLinearGradient(left + W * .62, 0, left + W, 0)
+      side.addColorStop(0, 'rgba(100,58,108,0)'); side.addColorStop(.15, 'rgba(100,58,108,.22)'); side.addColorStop(1, 'rgba(34,64,83,.32)')
+      ctx.fillStyle = side; ctx.fillRect(left + W * .62, top, W * .38, H)
+      // a few stones showing through where the plaster has fallen away
+      ctx.strokeStyle = 'rgba(147,99,77,.45)'; ctx.lineWidth = .9 * s
+      for (let i = 0; i < 6; i++) {
+        const x = left + (r() < .5 ? r() * W * .25 : W * .3 + r() * W * .25), y = top + H * .45 + r() * H * .45
+        ctx.globalAlpha = .9; ctx.fillStyle = '#d6c4a0'; ctx.beginPath(); ctx.roundRect(x, y, (6 + r() * 6) * s, (3.5 + r() * 2) * s, 1.5 * s); ctx.fill(); ctx.stroke()
+      }
+      ctx.restore()
+      // quoins: alternating long and short stones up the front corners
+      for (const qx of [left, left + W * .62 - 7 * s]) {
+        for (let y = cy - 8 * s, k = 0; y > top + 4 * s; y -= 8 * s, k++) {
+          ctx.globalAlpha = 1; ctx.fillStyle = qx === left ? '#ddd0ae' : '#cdbc98'
+          ctx.beginPath(); ctx.roundRect(qx, y, (k % 2 ? 7 : 11) * s, 7 * s, 1.2 * s); ctx.fill()
+          ctx.globalAlpha = .35; ctx.strokeStyle = '#93634d'; ctx.lineWidth = .7 * s; ctx.stroke()
+        }
+      }
+      // fanlight and plank door, set left of centre on the lit face
+      const dx = left + W * .3, dw = 22 * s, dh = 38 * s, arch = (x0, w0, yb, h0) => { ctx.beginPath(); ctx.moveTo(x0 - w0 / 2, yb); ctx.lineTo(x0 - w0 / 2, yb - h0 + w0 / 2); ctx.arc(x0, yb - h0 + w0 / 2, w0 / 2, Math.PI, 0); ctx.lineTo(x0 + w0 / 2, yb); ctx.closePath() }
+      ctx.globalAlpha = 1; ctx.fillStyle = '#d6c7a2'; arch(dx, dw + 7 * s, cy, dh + 16 * s); ctx.fill()
+      ctx.fillStyle = '#2f4a57'; arch(dx, dw, cy - dh + 2 * s, 12 * s); ctx.fill()
+      ctx.strokeStyle = '#d6c7a2'; ctx.lineWidth = 1.2 * s
+      for (const a of [-.6, 0, .6]) { ctx.beginPath(); ctx.moveTo(dx, cy - dh + 2 * s); ctx.lineTo(dx + Math.sin(a) * dw * .5, cy - dh + 2 * s - Math.cos(a) * 10 * s); ctx.stroke() }
+      ctx.globalAlpha = .5; ctx.fillStyle = '#bfe4f5'; ctx.beginPath(); ctx.ellipse(dx - 4 * s, cy - dh - 4 * s, 3 * s, 2 * s, -.5, 0, 7); ctx.fill()
+      ctx.globalAlpha = 1; ctx.fillStyle = '#93634d'; ctx.fillRect(dx - dw / 2, cy - dh + 3 * s, dw, dh - 3 * s)
+      ctx.strokeStyle = 'rgba(70,40,30,.45)'; ctx.lineWidth = .8 * s
+      for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(dx - dw / 2 + i * dw / 4, cy - dh + 3 * s); ctx.lineTo(dx - dw / 2 + i * dw / 4, cy); ctx.stroke() }
+      ctx.fillStyle = '#3b2a26'
+      for (const hy of [cy - dh + 10 * s, cy - 9 * s]) ctx.fillRect(dx - dw / 2, hy, dw * .7, 2 * s)
+      ctx.globalAlpha = .25; ctx.fillStyle = '#fff0db'; ctx.fillRect(dx - dw / 2, cy - dh + 3 * s, 3 * s, dh - 3 * s)
+      // roof: the triangle, then tile courses clipped to it, darker on the shaded slope
+      const roof = new Path2D(); roof.moveTo(left - W * .1, eave); roof.lineTo(cx - W * .04, peak); roof.lineTo(left + W * 1.08, eave); roof.closePath()
+      ctx.globalAlpha = 1; ctx.fillStyle = '#c8644f'; ctx.fill(roof)
+      ctx.save(); ctx.clip(roof)
+      const tones = ['#e17a66', '#d96f5a', '#eb8a72', '#cf6a55', '#e48d73']
+      for (let y = eave, row = 0; y > peak - 6 * s; y -= 5 * s, row++) {
+        for (let x = left - W * .12 + (row % 2) * 3.5 * s; x < left + W * 1.1; x += 7 * s) {
+          ctx.globalAlpha = 1; ctx.fillStyle = tones[(r() * tones.length) | 0]
+          ctx.beginPath(); ctx.ellipse(x, y, 3.6 * s, 3 * s, 0, 0, Math.PI); ctx.fill()
+          ctx.globalAlpha = .3; ctx.strokeStyle = '#8f4a3b'; ctx.lineWidth = .6 * s; ctx.beginPath(); ctx.ellipse(x, y, 3.6 * s, 3 * s, 0, 0, Math.PI); ctx.stroke()
+        }
+      }
+      const shadeSlope = ctx.createLinearGradient(cx - W * .04, 0, left + W * 1.08, 0)
+      shadeSlope.addColorStop(0, 'rgba(100,58,108,.28)'); shadeSlope.addColorStop(1, 'rgba(34,64,83,.38)')
+      ctx.globalAlpha = 1; ctx.fillStyle = shadeSlope; ctx.beginPath(); ctx.moveTo(cx - W * .04, peak); ctx.lineTo(left + W * 1.08, eave); ctx.lineTo(cx + W * .12, eave); ctx.closePath(); ctx.fill()
+      ctx.filter = 'blur(' + s + 'px)'
+      for (let i = 0; i < 26; i++) dab(left + r() * W, eave - r() * (eave - peak) * .7, (2 + r() * 4) * s, (1 + r() * 2) * s, r() < .6 ? '#7f9a4a' : '#a9b86a', .55)
+      ctx.restore()
+      // ridge cap and a soft line of light along the lit slope
+      ctx.globalAlpha = 1; ctx.strokeStyle = '#a9533f'; ctx.lineWidth = 2.4 * s; ctx.lineCap = 'round'
+      ctx.beginPath(); ctx.moveTo(left - W * .1, eave); ctx.lineTo(cx - W * .04, peak); ctx.lineTo(left + W * 1.08, eave); ctx.stroke()
+      ctx.globalAlpha = .55; ctx.strokeStyle = '#fff0db'; ctx.lineWidth = 1.2 * s
+      ctx.beginPath(); ctx.moveTo(left - W * .08, eave - 1.5 * s); ctx.lineTo(cx - W * .05, peak + 2 * s); ctx.stroke()
+      ctx.globalAlpha = 1; ctx.fillStyle = '#d6c7a2'; ctx.beginPath(); ctx.arc(cx - W * .04, peak - 2 * s, 2.6 * s, 0, 7); ctx.fill()
+      // ivy: clusters of painted leaves climbing both corners and over the door
+      const ivy = (x0, spread, reach, n) => {
+        for (let i = 0; i < n; i++) {
+          const k = Math.pow(r(), 1.4), x = x0 + (r() - .5) * spread * (1 - k * .5), y = cy - k * reach
+          dab(x, y, (1.1 + r() * 1.5) * s, (.8 + r() * .9) * s, ['#3f6a3a', '#4f7a42', '#6aa15f', '#8fbf4f', '#5b8448'][(r() * 5) | 0], .9)
+          if (r() < .2) dab(x + .8 * s, y - .8 * s, .7 * s, .5 * s, '#d4e28e', .8)
+        }
+      }
+      ivy(left + 4 * s, 16 * s, H * 1.05, 220)
+      ivy(left + W * .62, 18 * s, H * .95, 190)
+      ivy(left + W * .9, 14 * s, H * .6, 90)
+      ctx.restore()
+    }
+    return { rng, fit, sky, streaks, cloud, meadow, grain, cottage }
+  })()
+</script>
+</head>
+<body>
+<!--
+TASTE · Ghibli daylight
+Source:   three references Ivan supplied, stitched into one 2120×1000 moodboard (source.png) · captured 2026-12-07
+          a Kiki's Delivery Service fan poster, a Howl's Moving Castle flower-field still, a Howl-inspired lake painting
+          source.png is the reference: not committed, remove it before sharing
+Feels:    painted daylight; a tall sky that falls from deep blue to blush cloud to meadow; warm, airy, nothing hard-edged
+Rules:
+  - Ink #224053, secondary #643a6c, on cloud #fefff9 or cream #faeed8; shadows go plum or teal, never grey or black
+  - Sky falls #2878a3 → #56aab4 → #bfe4f5 → blush #eedee1; the cloud bank fills the lower 40% of the sky, lit from above
+  - Surfaces are clouds: #fefff9, radius 24, shadow 0 18px 40px rgba(34,64,83,.14); no 1px grey borders
+  - Scene colours stay under 5% of a view: roof #e17a66, flower #f585cf, meadow #a9d159; actions take the sky #2878a3
+  - Headings Fraunces 500, SOFT 100, 56/60 at -0.02em; body Source Serif 4 at 17/28; tags Geist Mono 12/16
+  - Edges are painted: 1–2px blur or turbulence where sky meets cloud or meadow; hover lifts 3px over 300ms
+Swaps:    the references carry no lettering, so the type is chosen, not measured: Fraunces (OFL) for its soft, storybook
+          curves, Source Serif 4 (OFL) kept from the current site for reading, Geist Mono (OFL) for tags
+Avoid:    pure #000 or #fff, neon or saturated UI colour, corners under 12px, grey hairlines, glass blur, dark as the default
+-->
+
+<template id="source" data-name="Source · three painted daylight references" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-serif); }
+    .wrap { padding: 20px; }
+    img { display: block; width: 100%; height: auto; border-radius: 10px; }
+    p { margin: 12px 4px 0; color: var(--taste-plum); }
+  </style>
+  <div class="wrap">
+    <img src="source.png" alt="Three references side by side: a girl on a broom over pink clouds and a seaside town, a small cottage in a pink flower field under a white cloud bank and deep blue sky, and two figures by a mirror-still lake below snowy mountains.">
+    <p>2120×1000 moodboard of three images Ivan supplied, captured 7 Dec 2026. Reference only, not committed.</p>
+  </div>
+</template>
+
+<template id="palette" data-name="Palette · sky, cloud, meadow and roof" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-serif); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 120px; border-radius: 16px; overflow: hidden; }
+    .keys { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 16px; height: 16px; border-radius: 6px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgb(34 64 83 / .12); }
+    .hex { font: 12px/16px "Geist Mono", monospace; }
+    .role { color: var(--taste-plum); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:24;background:#fefff9"></div><div style="flex:20;background:#bfe4f5"></div><div style="flex:13;background:#eedee1"></div><div style="flex:11;background:#2878a3"></div><div style="flex:10;background:#faeed8"></div><div style="flex:9;background:#a9d159"></div><div style="flex:7;background:#56aab4"></div><div style="flex:3;background:#224053"></div><div style="flex:1.5;background:#643a6c"></div><div style="flex:1;background:#f585cf"></div><div style="flex:.5;background:#e17a66"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#fefff9"></i><span class="hex">#fefff9</span><div class="role">cloud · ground, cards · 24%</div></div>
+      <div><i style="background:#bfe4f5"></i><span class="hex">#bfe4f5</span><div class="role">pale sky · horizon · 20%</div></div>
+      <div><i style="background:#eedee1"></i><span class="hex">#eedee1</span><div class="role">blush · cloud body · 13%</div></div>
+      <div><i style="background:#2878a3"></i><span class="hex">#2878a3</span><div class="role">deep sky · top band, actions · 11%</div></div>
+      <div><i style="background:#faeed8"></i><span class="hex">#faeed8</span><div class="role">cream · lit cloud, bands · 10%</div></div>
+      <div><i style="background:#a9d159"></i><span class="hex">#a9d159</span><div class="role">meadow · grass · 9%</div></div>
+      <div><i style="background:#56aab4"></i><span class="hex">#56aab4</span><div class="role">teal sky · poster sky · 7%</div></div>
+      <div><i style="background:#224053"></i><span class="hex">#224053</span><div class="role">ink · rock shadow, text · 3%</div></div>
+      <div><i style="background:#643a6c"></i><span class="hex">#643a6c</span><div class="role">plum · deep shadow, soft text</div></div>
+      <div><i style="background:#f585cf"></i><span class="hex">#f585cf</span><div class="role">flower · dabs, one mark</div></div>
+      <div><i style="background:#e17a66"></i><span class="hex">#e17a66</span><div class="role">roof · the warm accent</div></div>
+      <div><i style="background:#f0abb0"></i><span class="hex">#f0abb0</span><div class="role">rose cloud · poster clouds</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · soft display serif, reading serif, mono" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .card { padding: 28px; display: grid; gap: 26px; }
+    .fam { display: grid; grid-template-columns: auto 1fr; gap: 6px 24px; align-items: end; }
+    .aa { font-size: 104px; line-height: .8; }
+    .set { font-size: 15px; line-height: 22px; color: var(--taste-plum); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 10px; }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; font-size: 21px; border-bottom: 1px solid rgb(100 58 108 / .14); }
+    .weights span { font: 400 12px/16px var(--taste-serif); color: var(--taste-plum); }
+    .name { grid-column: 1 / -1; font: 13px/18px var(--taste-serif); color: var(--taste-plum); }
+    .display { font-family: var(--taste-display); font-variation-settings: "SOFT" 100; letter-spacing: -0.02em; }
+    .serif { font-family: var(--taste-serif); }
+    .mono { font-family: "Geist Mono", monospace; }
+  </style>
+  <div class="card">
+    <div class="fam display">
+      <div class="aa" style="font-weight:500">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div style="font-weight:500">Above the clouds <span>500 · page and section headings</span></div>
+        <div style="font-weight:600">A cottage in the field <span>600 · card titles</span></div>
+      </div>
+      <div class="name">Fraunces, SOFT 100 · chosen for its rounded, hand-set curves</div>
+    </div>
+    <div class="fam serif">
+      <div class="aa" style="font-size:72px">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div style="font-weight:400">Paths through the long grass <span>400 · body, descriptions</span></div>
+      </div>
+      <div class="name">Source Serif 4 · kept from the current site</div>
+    </div>
+    <div class="fam mono">
+      <div class="aa" style="font-size:48px">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789</div>
+      <div class="weights">
+        <div style="font-weight:400;font-size:15px">next.js · postgres · pwa <span>400 · tags, dates</span></div>
+      </div>
+      <div class="name">Geist Mono · kept from the current site</div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · display to tag" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .row { display: grid; grid-template-columns: 1fr 210px; align-items: baseline; gap: 24px; padding: 14px 28px; border-top: 1px solid rgb(100 58 108 / .12); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font: 12px/16px "Geist Mono", monospace; color: var(--taste-plum); }
+    .d { font-family: var(--taste-display); font-variation-settings: "SOFT" 100; }
+  </style>
+  <div class="row"><span class="d" style="font-weight:500;font-size:56px;line-height:60px;letter-spacing:-0.02em">Wind over the meadow</span><span class="label">display · 500 · 56/60 · −0.02em</span></div>
+  <div class="row"><span class="d" style="font-weight:500;font-size:32px;line-height:38px;letter-spacing:-0.015em">Things I have made</span><span class="label">section · 500 · 32/38 · −0.015em</span></div>
+  <div class="row"><span class="d" style="font-weight:600;font-size:22px;line-height:28px;letter-spacing:-0.01em">Harbour Lights: tide tables</span><span class="label">card title · 600 · 22/28 · −0.01em</span></div>
+  <div class="row"><span style="font-size:17px;line-height:28px">A small tool that reads the tide and tells the boats when to leave.</span><span class="label">body · 400 · 17/28 · 0</span></div>
+  <div class="row"><span style="font-size:15px;line-height:24px;color:var(--taste-plum)">Built over a long weekend in March.</span><span class="label">caption · 400 · 15/24 · plum</span></div>
+  <div class="row"><span style="font:400 12px/16px 'Geist Mono',monospace;letter-spacing:.02em">typescript · offline · pwa</span><span class="label">tag · mono 400 · 12/16 · .02em</span></div>
+</template>
+
+<template id="signature" data-name="Signature · painted sky over a flower meadow" data-w="960" data-h="540">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-sky); overflow: hidden; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .copy { position: absolute; left: 7%; top: 9%; max-width: 64%; color: var(--taste-ground); text-shadow: 0 1px 14px rgb(34 64 83 / .35); }
+    h2 { margin: 0; font: 500 56px/60px var(--taste-display); font-variation-settings: "SOFT" 100; letter-spacing: -0.02em; }
+    p { margin: 14px 0 0; font: 17px/28px var(--taste-serif); color: #fff0db; }
+  </style>
+  <canvas role="img" aria-label="A deep blue sky fading to pale blue, a bank of blush and cream cumulus, a cottage with a terracotta roof and ivy, and a meadow thick with pink, white and yellow flowers."></canvas>
+  <div class="copy">
+    <h2>Software that feels like a clear afternoon.</h2>
+    <p>Projects, notes and small experiments, made slowly and by hand.</p>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => paint.fit(root.querySelector('canvas'), (ctx, w, h) => {
+    const r = paint.rng(11), hz = h * .7
+    paint.sky(ctx, w, hz + 4, [[0, '#2878a3'], [.4, '#3a8db2'], [.66, '#9fd2e6'], [.84, '#d9ebf0'], [1, '#eedee1']])
+    paint.streaks(ctx, w, hz * .45, r, 10, '#bfe4f5')
+    // the bank sits in the lower part of the sky, under the copy: back row paler, front row lit
+    for (let i = 0; i < 7; i++) paint.cloud(ctx, w * (.02 + i * .16), hz - h * .06, w * .24, h * .16, r, { lit: '#fefff9', body: '#eef0f2', shade: '#d6d4de' })
+    paint.cloud(ctx, w * .72, hz - h * .12, w * .56, h * .3, r)
+    paint.cloud(ctx, w * .22, hz - h * .05, w * .5, h * .18, r, { lit: '#fff0db', body: '#f3dfe2', shade: '#d9bcc6' })
+    // haze where the field meets the sky
+    const haze = ctx.createLinearGradient(0, hz - h * .08, 0, hz + 6)
+    haze.addColorStop(0, 'rgba(238,222,225,0)'); haze.addColorStop(1, 'rgba(238,222,225,.9)')
+    ctx.fillStyle = haze; ctx.fillRect(0, hz - h * .08, w, h * .08 + 6)
+    paint.meadow(ctx, 0, hz, w, h - hz, r, 0)
+    // broad pink drifts first, the way the still lays the field in washes before the dabs
+    ctx.save(); ctx.filter = 'blur(3px)'
+    for (let i = 0; i < 220; i++) {
+      const k = r(), y = hz + 4 + k * (h - hz)
+      ctx.globalAlpha = .3 + r() * .2; ctx.fillStyle = r() < .6 ? '#f0a9cf' : '#eebbc2'
+      ctx.beginPath(); ctx.ellipse(r() * w, y, 16 + k * 60 + r() * 30, 2 + k * 8, 0, 0, 7); ctx.fill()
+    }
+    ctx.restore()
+    paint.meadow(ctx, 0, hz, w, h - hz, r, .04, true)
+    // the cottage
+    const s = h / 540 * 1.2, cx = w * .78, cy = hz + h * .035, W = 96 * s
+    paint.cottage(ctx, cx, cy, s, paint.rng(31))
+    // grass and flowers grow over the cottage's foot, so it stands in the field, not on it
+    const r2 = paint.rng(21)
+    for (let i = 0; i < 220; i++) {
+      const x = cx - W * .8 + r2() * W * 1.6, y = cy - 6 * s + r2() * 12 * s
+      ctx.fillStyle = ['#f585cf', '#eebbc2', '#fefff9', '#8fbf4f', '#6aa15f', '#a9d159'][(r2() * 6) | 0]
+      ctx.beginPath(); ctx.ellipse(x, y, (1.4 + r2() * 1.4) * s, (1 + r2()) * s, 0, 0, 7); ctx.fill()
+    }
+    paint.grain(ctx, w, h, paint.rng(3), .08)
+  }))
+</script>
+
+<template id="cloud" data-name="Mark · a cumulus lit cream, blush in the body, plum below" data-w="420" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: #56aab4; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  </style>
+  <canvas role="img" aria-label="One billowing cloud on a teal sky, warm cream where the light hits, rose in the body and lilac-plum along its underside."></canvas>
+</template>
+<script>
+  taste.setup('cloud', (root) => paint.fit(root.querySelector('canvas'), (ctx, w, h) => {
+    const r = paint.rng(42)
+    paint.sky(ctx, w, h, [[0, '#56aab4'], [.6, '#8ec8c8'], [1, '#b9ddc4']])
+    paint.streaks(ctx, w, h * .5, r, 6, '#fefff9')
+    paint.cloud(ctx, w * .52, h * .62, w * .78, h * .5, r, { lit: '#fff0db', body: '#f0abb0', shade: '#a4888f' })
+    paint.grain(ctx, w, h, paint.rng(9), .1)
+  }))
+</script>
+
+<template id="meadow" data-name="Mark · meadow in dabs of pink, white and yellow" data-w="480" data-h="220">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-meadow); }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  </style>
+  <canvas role="img" aria-label="A close stretch of meadow: green brush strokes for grass, thick with oval dabs of pink, white, lilac and yellow that grow larger toward the bottom."></canvas>
+</template>
+<script>
+  taste.setup('meadow', (root) => paint.fit(root.querySelector('canvas'), (ctx, w, h) => {
+    paint.meadow(ctx, 0, 0, w, h, paint.rng(77), .09)
+    paint.grain(ctx, w, h, paint.rng(8), .1)
+  }))
+</script>
+
+<template id="edge" data-name="Mark · painted edges where sky meets cloud and field" data-w="420" data-h="260">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-sky); }
+    svg { display: block; width: 100%; height: 100%; }
+  </style>
+  <svg viewBox="0 0 420 260" role="img" aria-label="Three bands, deep blue sky, a white-to-blush cloud and a green field, meeting along soft, torn, brushed edges.">
+    <defs>
+      <filter id="torn" x="-5%" y="-20%" width="110%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency=".018 .05" numOctaves="3" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="26"/>
+        <feGaussianBlur stdDeviation="1.2"/>
+      </filter>
+      <filter id="grass" x="-5%" y="-20%" width="110%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency=".08 .02" numOctaves="2" seed="9" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="14"/>
+      </filter>
+      <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fefff9"/><stop offset=".6" stop-color="#eedee1"/><stop offset="1" stop-color="#e3c9d3"/></linearGradient>
+      <linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4e28e"/><stop offset="1" stop-color="#6aa15f"/></linearGradient>
+    </defs>
+    <rect width="420" height="260" fill="#2878a3"/>
+    <rect x="-20" y="78" width="460" height="200" fill="url(#cl)" filter="url(#torn)"/>
+    <rect x="-20" y="196" width="460" height="90" fill="url(#fd)" filter="url(#grass)"/>
+  </svg>
+</template>
+
+<template id="shadow" data-name="Mark · shadows fall to plum and deep teal, never grey" data-w="420" data-h="300">
+  <style>
+    :host { display: block; height: 100%; background: var(--taste-blush); }
+    svg { display: block; width: 100%; height: 100%; }
+  </style>
+  <svg viewBox="0 0 420 300" role="img" aria-label="A sea rock against rose clouds, teal on its lit face, sinking to plum and deep blue-black in shadow, with a grass cap and calm water below.">
+    <defs>
+      <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="2" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="12"/>
+      </filter>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0db"/><stop offset=".55" stop-color="#f0abb0"/><stop offset="1" stop-color="#c9b1b9"/></linearGradient>
+      <linearGradient id="lit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8ec8c8"/><stop offset=".45" stop-color="#56aab4"/><stop offset="1" stop-color="#224053"/></linearGradient>
+      <linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#643a6c" stop-opacity="0"/><stop offset="1" stop-color="#643a6c" stop-opacity=".85"/></linearGradient>
+      <linearGradient id="wt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ecbdb"/><stop offset="1" stop-color="#638d94"/></linearGradient>
+    </defs>
+    <rect width="420" height="300" fill="url(#bg)"/>
+    <g filter="url(#brush)">
+      <path d="M92 250 C 96 170, 120 110, 170 84 C 206 66, 246 76, 268 104 C 296 140, 312 196, 318 250 Z" fill="url(#lit)"/>
+      <path d="M210 90 C 250 96, 290 150, 318 250 L 230 250 C 236 190, 228 130, 210 90 Z" fill="url(#sh)"/>
+      <path d="M146 96 C 172 70, 222 64, 258 92 C 236 88, 206 92, 186 104 C 170 112, 154 108, 146 96 Z" fill="#6aa15f"/>
+      <path d="M160 92 C 180 80, 210 78, 232 86" stroke="#a9d159" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+    <rect y="246" width="420" height="54" fill="url(#wt)"/>
+    <path d="M60 266 H 150 M 230 278 H 360 M 120 288 H 200" stroke="#fefff9" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+</template>
+
+<template id="project-card" data-name="Application · project card on a pale sky" data-w="560">
+  <style>
+    :host { display: block; background: linear-gradient(180deg, #bfe4f5 0%, #eedee1 100%); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .stage { padding: 40px 36px 44px; }
+    .card { position: relative; overflow: hidden; background: var(--taste-ground); border-radius: 24px; padding: 28px 28px 24px;
+            box-shadow: 0 18px 40px rgb(34 64 83 / .14); transition: transform 300ms cubic-bezier(.2,.7,.2,1), box-shadow 300ms cubic-bezier(.2,.7,.2,1); }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 24px 48px rgb(34 64 83 / .18); }
+    .puff { position: absolute; right: -34px; top: -40px; width: 160px; height: 110px; border-radius: 50%;
+            background: radial-gradient(60% 60% at 40% 40%, #fff0db 0%, #f3dfe2 55%, rgb(240 171 176 / 0) 100%); }
+    .head { position: relative; display: flex; gap: 12px; align-items: center; }
+    .logo { width: 36px; height: 36px; border-radius: 12px; background: radial-gradient(circle at 35% 30%, #fff0db, #e17a66 70%); box-shadow: inset 0 0 0 1px rgb(100 58 108 / .15); flex: none; }
+    h3 { margin: 0; font: 600 22px/28px var(--taste-display); font-variation-settings: "SOFT" 100; letter-spacing: -0.01em; }
+    p { position: relative; margin: 12px 0 0; font-size: 17px; line-height: 28px; color: var(--taste-plum); }
+    .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tags span { font: 400 12px/16px "Geist Mono", monospace; letter-spacing: .02em; padding: 5px 11px; border-radius: 999px; background: #eef5dc; color: var(--taste-ink); }
+    .links { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+    a { color: var(--taste-sky); text-decoration: none; border-radius: 999px; transition: background-color 300ms, color 300ms; }
+    .live { font: 600 15px/1 var(--taste-serif); padding: 10px 16px; background: var(--taste-sky); color: var(--taste-ground); }
+    .live:hover { background: #22668c; }
+    .gh { display: grid; place-items: center; width: 36px; height: 36px; }
+    .gh:hover { background: #e3f1f8; }
+    a:focus-visible { outline: 2px solid var(--taste-roof); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .card, a { transition: none; } .card:hover { transform: none; } }
+  </style>
+  <div class="stage">
+    <article class="card">
+      <div class="puff" aria-hidden="true"></div>
+      <div class="head"><div class="logo" aria-hidden="true"></div><h3>Lantern: an evening reading room</h3></div>
+      <p>A quiet reader that saves your place across devices and dims itself after sunset, so a chapter at night stays easy on the eyes.</p>
+      <div class="foot">
+        <div class="tags"><span>Next.js</span><span>SQLite</span><span>PWA</span></div>
+        <div class="links">
+          <a class="live" href="#" onclick="return false">Live site ↗</a>
+          <a class="gh" href="#" onclick="return false" aria-label="Source code" title="Source code">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+</template>
+</body>
+</html>
