@@ -4,7 +4,7 @@ import { cloud, gradient, paintStarTile, streaks } from "@/lib/paint/brushes";
 import { rng, type PaintJob } from "@/lib/paint/core";
 import { SEAM } from "@/lib/scene/layout";
 import { paintRock } from "@/lib/paint/island";
-import { PALETTES, type Mode } from "@/lib/paint/palettes";
+import { CLOUD_COOL, PALETTES, type Mode } from "@/lib/paint/palettes";
 import { PaintedLayers, type Painter } from "./painted-layers";
 import { TiledLayer, type TilePainter } from "./tiled-layer";
 
@@ -34,7 +34,7 @@ function* paintBottom(ctx: CanvasRenderingContext2D, w: number, h: number, mode:
   yield;
   for (let row = 0; row < 4; row++) {
     const y = h - 260 + row * 70, ch = 120 + row * 30;
-    for (let x = -w * 0.1; x < w * 1.1; x += w * (0.2 + r() * 0.08)) cloud(ctx, x, y, w * (0.3 + r() * 0.12), ch, r, row < 2 ? p.cloudFar : p.cloud);
+    for (let x = -w * 0.1; x < w * 1.1; x += w * (0.2 + r() * 0.08)) cloud(ctx, x, y, w * (0.3 + r() * 0.12), ch, r, row < 2 ? p.cloudFar : CLOUD_COOL[mode]);
     yield;
   }
 }

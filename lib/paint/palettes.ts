@@ -39,6 +39,14 @@ export const PALETTES: Record<Mode, ScenePalette> = {
   },
 };
 
+/** The cloud wall between the projects and the skills: cool white and blue-grey rather
+    than the hero's sunset blush, so the descent into the skills reads clear, not pink. */
+export const CLOUD_COOL: Record<Mode, CloudTones> = {
+  day: { lit: "#fefff9", body: "#e6edf1", shade: "#b7c5d2" },
+  night: PALETTES.night.cloud,
+};
+export const HAZE_COOL: Record<Mode, string> = { day: "230,237,241", night: PALETTES.night.haze };
+
 /** The sky above the clouds, where the projects float. */
 export const SKY_HIGH: Record<Mode, Stops> = {
   day: [[0, "#2878a3"], [0.5, "#56aab4"], [1, "#bfe4f5"]],

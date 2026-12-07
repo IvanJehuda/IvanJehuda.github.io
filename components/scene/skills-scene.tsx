@@ -2,7 +2,7 @@
 
 import { cloud, drawGrass, gradient, paintMeadowTile, seedGrass } from "@/lib/paint/brushes";
 import { rng, type PaintJob } from "@/lib/paint/core";
-import { PALETTES, type Mode } from "@/lib/paint/palettes";
+import { CLOUD_COOL, HAZE_COOL, PALETTES, type Mode } from "@/lib/paint/palettes";
 import { SEAM, SKILLS_WALL as WALL } from "@/lib/scene/layout";
 import { PaintedLayers } from "./painted-layers";
 import { LiveCanvas, type LiveMaker } from "./live-canvas";
@@ -12,13 +12,13 @@ import { TiledLayer, type TilePainter } from "./tiled-layer";
    the field, which the band's own gradient and a repeating meadow tile carry from there. */
 function* paintWall(ctx: CanvasRenderingContext2D, w: number, h: number, mode: Mode): PaintJob {
   const p = PALETTES[mode], r = rng(404);
-  const body = p.cloud.body, clear = `rgba(${parseInt(body.slice(1, 3), 16)},${parseInt(body.slice(3, 5), 16)},${parseInt(body.slice(5, 7), 16)},0)`;
+  const cool = CLOUD_COOL[mode], body = cool.body, clear = `rgba(${parseInt(body.slice(1, 3), 16)},${parseInt(body.slice(3, 5), 16)},${parseInt(body.slice(5, 7), 16)},0)`;
   // transparent above the join, the wall's body across it, thinning into the field below
-  ctx.fillStyle = gradient(ctx, 0, h, [[0, clear], [(SEAM - 60) / h, clear], [(SEAM + 40) / h, body], [(SEAM + 280) / h, body], [1, `rgba(${p.haze},0)`]]);
+  ctx.fillStyle = gradient(ctx, 0, h, [[0, clear], [(SEAM - 60) / h, clear], [(SEAM + 40) / h, body], [(SEAM + 280) / h, body], [1, `rgba(${HAZE_COOL[mode]},0)`]]);
   ctx.fillRect(0, 0, w, h);
   for (let row = 0; row < 4; row++) {
     const y = SEAM - 10 + row * 70, ch = 150 - row * 26;
-    for (let x = -w * 0.1; x < w * 1.1; x += w * (0.2 + r() * 0.08)) cloud(ctx, x, y, w * (0.3 + r() * 0.12), ch, r, row < 2 ? p.cloud : p.cloudFar);
+    for (let x = -w * 0.1; x < w * 1.1; x += w * (0.2 + r() * 0.08)) cloud(ctx, x, y, w * (0.3 + r() * 0.12), ch, r, row < 2 ? cool : p.cloudFar);
     yield;
   }
 }
