@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { ROCK_BOX } from "@/lib/paint/island";
+import { SEAM } from "@/lib/scene/layout";
 import { ProjectsBackdrop, RockBackdrop } from "@/components/scene/projects-scene";
 import { projects, type Project } from "@/lib/data";
 
@@ -97,10 +98,10 @@ function ProjectIsland({ project, index }: { project: Project; index: number }) 
 
 export function Projects() {
   return (
-    <section id="projects" className="relative -mt-px overflow-hidden pb-72 pt-40 md:pt-48">
+    <section id="projects" className="relative z-10 overflow-hidden pb-72" style={{ marginTop: -SEAM, paddingTop: SEAM + 170 }}>
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(#f4e4e8,#d9ebf0_5%,#8fc8e0_30%,#56aab4_62%,#9fd2e6_88%,#eef0f2)] dark:bg-[linear-gradient(#6e6fa3,#5b5f93_5%,#34497f_30%,#1b2f5e_62%,#34497f_88%,#6e6fa3)]"
+        className="absolute inset-0 bg-[linear-gradient(transparent,transparent_120px,#f4e4e8_230px,#d9ebf0_340px,#8fc8e0_30%,#56aab4_62%,#9fd2e6_88%,#eef0f2)] dark:bg-[linear-gradient(transparent,transparent_120px,#6e6fa3_230px,#5b5f93_340px,#34497f_30%,#1b2f5e_62%,#34497f_88%,#6e6fa3)]"
       />
       <ProjectsBackdrop />
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">

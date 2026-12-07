@@ -1,7 +1,8 @@
 "use client";
 
-import { cloud, paintStarTile, streaks } from "@/lib/paint/brushes";
+import { cloud, gradient, paintStarTile, streaks } from "@/lib/paint/brushes";
 import { rng, type PaintJob } from "@/lib/paint/core";
+import { SEAM } from "@/lib/scene/layout";
 import { paintRock } from "@/lib/paint/island";
 import { PALETTES, type Mode } from "@/lib/paint/palettes";
 import { PaintedLayers, type Painter } from "./painted-layers";
@@ -11,14 +12,19 @@ import { TiledLayer, type TilePainter } from "./tiled-layer";
    painted: the cloud sea it opens on, left behind by lift-off, and the cloud wall it
    closes on, the one the journey goes down through next. Stars at night are a tile. */
 
-export const PROJECTS_TOP = 280;
+export const PROJECTS_TOP = SEAM + 200;
 export const PROJECTS_BOTTOM = 460;
 
 function* paintTop(ctx: CanvasRenderingContext2D, w: number, h: number, mode: Mode): PaintJob {
   const p = PALETTES[mode], r = rng(303);
-  streaks(ctx, w, h, r, 4, p.streak);
-  for (let x = -w * 0.1; x < w * 1.1; x += w * (0.18 + r() * 0.08)) cloud(ctx, x, 6 + r() * 30, w * (0.26 + r() * 0.1), 150, r, p.cloud);
+  // the join with the hero sits at SEAM: fade a cloud-body wash in just above it and out
+  // below, then lay a row of whole clouds right across it
+  const body = p.cloud.body, clear = `rgba(${parseInt(body.slice(1, 3), 16)},${parseInt(body.slice(3, 5), 16)},${parseInt(body.slice(5, 7), 16)},0)`;
+  ctx.fillStyle = gradient(ctx, 0, h, [[0, clear], [(SEAM - 80) / h, clear], [(SEAM + 10) / h, body], [(SEAM + 60) / h, body], [(SEAM + 150) / h, clear], [1, clear]]);
+  ctx.fillRect(0, 0, w, h);
+  for (let x = -w * 0.08; x < w * 1.1; x += w * (0.16 + r() * 0.06)) cloud(ctx, x, SEAM - 6 + r() * 16, w * (0.26 + r() * 0.1), 150, r, p.cloud);
   yield;
+  streaks(ctx, w, h, r, 3, p.streak);
   for (let i = 0; i < 3; i++) cloud(ctx, r() * w, h * (0.6 + r() * 0.3), w * (0.08 + r() * 0.08), 46 + r() * 30, r, p.cloudFar);
 }
 

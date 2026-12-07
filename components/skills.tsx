@@ -1,4 +1,4 @@
-import { SKILLS_WALL as WALL } from "@/lib/scene/layout";
+import { SEAM, SKILLS_WALL as WALL } from "@/lib/scene/layout";
 import { SkillsBackdrop, SkillsFringe } from "@/components/scene/skills-scene";
 import { skillGroups } from "@/lib/data";
 
@@ -15,8 +15,8 @@ const BUDS = ["#f585cf", "#a9d159", "#56aab4", "#e6d24a", "#a99ad6", "#f0abb0"];
 
 export function Skills() {
   return (
-    <section id="skills" className="relative overflow-hidden pb-44" style={{ paddingTop: WALL + 40 }}>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(#f4e4e8,#f4e4e8_6%,#cfe39a_14%,#b4d66a_55%,#8fbf4f)] dark:bg-[linear-gradient(#6e6fa3,#6e6fa3_6%,#33504f_14%,#2a4644_55%,#203836)]" />
+    <section id="skills" className="relative z-10 overflow-hidden pb-44" style={{ marginTop: -SEAM, paddingTop: SEAM + WALL + 40 }}>
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(transparent,transparent_140px,#f4e4e8_250px,#f4e4e8_520px,#cfe39a_700px,#b4d66a_55%,#8fbf4f)] dark:bg-[linear-gradient(transparent,transparent_140px,#6e6fa3_250px,#6e6fa3_520px,#33504f_700px,#2a4644_55%,#203836)]" />
       <SkillsBackdrop />
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <h2 className="font-display text-[40px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[56px] md:leading-[60px] dark:text-on-sky">

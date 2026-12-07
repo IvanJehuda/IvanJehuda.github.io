@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { paintQueue, type PaintJob } from "@/lib/paint/core";
 import type { Mode } from "@/lib/paint/palettes";
 import { useNearViewport, useSceneMode } from "@/lib/scene/hooks";
@@ -15,7 +15,7 @@ const MODES: Mode[] = ["day", "night"];
  * into an image, and used as a repeating background: no big canvas to allocate, copy
  * or composite. Tile painters must wrap at the edges. `paint` must be stable.
  */
-export function TiledLayer({ id, paint, size = 640, className = "" }: { id: string; paint: TilePainter; size?: number; className?: string }) {
+export function TiledLayer({ id, paint, size = 640, className = "", style }: { id: string; paint: TilePainter; size?: number; className?: string; style?: CSSProperties }) {
   const box = useRef<HTMLDivElement>(null);
   const near = useNearViewport(box);
   const mode = useSceneMode();
@@ -67,7 +67,7 @@ export function TiledLayer({ id, paint, size = 640, className = "" }: { id: stri
   const shown: Mode = urls[mode] || !urls[other] ? mode : other;
 
   return (
-    <div ref={box} aria-hidden="true" className={`pointer-events-none absolute ${className}`}>
+    <div ref={box} aria-hidden="true" className={`pointer-events-none absolute ${className}`} style={style}>
       {MODES.map((m) => (
         <div
           key={m}
