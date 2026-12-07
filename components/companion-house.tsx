@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { Island } from "@/components/scene/island";
 import { lerpPath, progress, useScrollFrame, type PathPoint } from "@/lib/scene/scroll";
-import { useReducedMotion } from "@/lib/scene/hooks";
+import { useMotionAllowed } from "@/lib/scene/hooks";
 
 /* Where the small house sits on screen through the journey, as a fraction of the way
    from the top of Projects to the top of Contact. It climbs a little above the
@@ -24,7 +24,7 @@ const PATH: PathPoint[] = [
  */
 export function CompanionHouse() {
   const box = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const motion = useMotionAllowed();
 
   useScrollFrame(() => {
     const el = box.current;
@@ -37,10 +37,10 @@ export function CompanionHouse() {
     const pt = lerpPath(PATH, p);
     const shown = y > start && y < end;
     el.style.opacity = shown ? "1" : "0";
-    el.style.transform = reduced
-      ? `translateY(${0.14 * vh}px)`
-      : `translateY(${pt.y * vh}px) scale(${pt.scale})`;
-  });
+    el.style.transform = motion
+      ? `translateY(${pt.y * vh}px) scale(${pt.scale})`
+      : `translateY(${0.14 * vh}px)`;
+  }, true, [motion]);
 
   return (
     <div

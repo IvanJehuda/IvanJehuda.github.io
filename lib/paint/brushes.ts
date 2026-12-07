@@ -146,7 +146,9 @@ export function cloud(ctx: Ctx, cx: number, cy: number, w: number, h: number, r:
     shape.moveTo(x + rad, y);
     shape.arc(x, y, rad, 0, Math.PI * 2);
   }
-  shape.roundRect(cx - w * 0.47, cy - h * 0.06, w * 0.94, h * 0.2, h * 0.1);
+  // Path2D.roundRect is missing before Safari 16 and Firefox 112; a plain rect reads the same here
+  if (shape.roundRect) shape.roundRect(cx - w * 0.47, cy - h * 0.06, w * 0.94, h * 0.2, h * 0.1);
+  else shape.rect(cx - w * 0.47, cy - h * 0.06, w * 0.94, h * 0.2);
   // the silhouette, with a thin soft stroke over its edge in place of a blur
   ctx.save();
   ctx.globalAlpha = 1;
@@ -172,7 +174,8 @@ export function cloud(ctx: Ctx, cx: number, cy: number, w: number, h: number, r:
 export function* paintFarClouds(ctx: Ctx, w: number, h: number, p: ScenePalette, horizon: number, seed = 5): PaintJob {
   const r = rng(seed);
   for (let i = 0; i < 9; i++) {
-    const x = r() * w, y = horizon - h * (0.1 + r() * 0.2), cw = w * (0.12 + r() * 0.14), ch = h * (0.06 + r() * 0.06);
+    // kept low, just above the bank, so they never drift behind the hero copy
+    const x = r() * w, y = horizon - h * (0.06 + r() * 0.1), cw = w * (0.12 + r() * 0.14), ch = h * (0.05 + r() * 0.05);
     const s = (r() * 1e6) | 0;
     for (const off of [0, -w, w]) cloud(ctx, x + off, y, cw, ch, rng(s), p.cloudFar);
     yield;

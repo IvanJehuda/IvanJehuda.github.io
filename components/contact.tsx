@@ -44,8 +44,9 @@ export function Contact() {
       <LandingGrass />
       <Fireflies className="inset-x-0 bottom-0 top-[50%]" seed={18} />
 
-      <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-32 md:px-8 md:pt-36">
-        <div className="cloud-card max-w-md p-7">
+      {/* pointer-events pass through the empty part of this wrapper to the house and its door */}
+      <div className="pointer-events-none relative mx-auto max-w-6xl px-5 pb-24 pt-32 md:px-8 md:pt-36">
+        <div className="cloud-card pointer-events-auto max-w-md p-7">
           <h2 className="font-display text-[36px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[44px]">
             Let&apos;s build something.
           </h2>

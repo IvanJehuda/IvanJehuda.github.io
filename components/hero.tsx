@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowRight, DownloadSimple } from "@phosphor-icons/react/dist/ssr";
 import { paintCloudBank, paintFarClouds, paintMeadow, paintSky, cloud, gradient, seedGrass, drawGrass } from "@/lib/paint/brushes";
 import { rng, type PaintJob } from "@/lib/paint/core";
 import { PALETTES, type Mode } from "@/lib/paint/palettes";
 import { LIFTOFF, progress, useScrollFrame } from "@/lib/scene/scroll";
-import { useReducedMotion } from "@/lib/scene/hooks";
+import { useMotionAllowed } from "@/lib/scene/hooks";
 import { PaintedLayers, type Painter } from "@/components/scene/painted-layers";
 import { LiveCanvas, type LiveMaker } from "@/components/scene/live-canvas";
 import { Island } from "@/components/scene/island";
@@ -20,10 +20,23 @@ const FAR = { top: 0.22, height: 0.56 };
 const BANK = { top: 0.3, height: 0.7 };
 const GRASS = { top: 0.68, height: 0.32 };
 
-const paintHeroSky: Painter = (ctx, w, h, mode) => {
+/* The sky, deepened where the copy sits on wide screens: a broad, soft pool of darker
+   blue, the way a real sky is deeper away from the sun, so the light text keeps its
+   contrast however the clouds drift. */
+function* paintHeroSky(ctx: CanvasRenderingContext2D, w: number, h: number, mode: Mode): PaintJob {
   const p = PALETTES[mode];
-  return paintSky(ctx, w, h, p.sky, { night: mode === "night", streak: p.streak, seed: 11, moon: { x: w * 0.9, y: h * 0.2 } });
-};
+  yield* paintSky(ctx, w, h, p.sky, { night: mode === "night", streak: p.streak, seed: 11, moon: { x: w * 0.9, y: h * 0.2 } });
+  if (w < 768) return;
+  const cx = w * 0.24, cy = h * 0.32, rad = Math.max(w * 0.42, h * 0.6);
+  const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+  const deep = mode === "night" ? "13,24,52" : "26,92,134";
+  g.addColorStop(0, `rgba(${deep},.78)`);
+  g.addColorStop(0.55, `rgba(${deep},.5)`);
+  g.addColorStop(1, `rgba(${deep},0)`);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
 
 /* Twice the stage wide: the left half is painted, the right half is a copy, and the
    strip slides left by half its width forever. */
@@ -70,7 +83,7 @@ const heroGrass: LiveMaker = (w, h) => {
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const motion = useMotionAllowed();
 
   // Lift-off: scroll writes one CSS variable; every layer moves by its own share of it.
   useScrollFrame(
@@ -80,8 +93,13 @@ export function Hero() {
       const lift = progress(window.scrollY, s.offsetTop, (LIFTOFF.liftVh / 100) * window.innerHeight);
       st.style.setProperty("--lift", lift.toFixed(4));
     },
-    !reduced,
+    motion,
   );
+  // With motion off, the scene stays at its first frame, even if a value was written before
+  // the preference was known.
+  useEffect(() => {
+    if (!motion) stage.current?.style.removeProperty("--lift");
+  }, [motion]);
 
   const kicker = `Computer Science · ${profile.affiliation.split(" (")[0]}`;
 
@@ -129,25 +147,27 @@ export function Hero() {
         <Fireflies className="inset-x-0 bottom-0 top-[55%]" />
 
         <div
-          className="absolute inset-x-6 bottom-[24%] z-10 md:bottom-auto md:left-[max(6vw,24px)] md:right-auto md:top-[15%] md:max-w-[min(40rem,48vw)]"
+          className="cloud-card absolute inset-x-5 bottom-[20%] z-10 p-6 md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:bottom-auto md:left-[max(6vw,24px)] md:right-auto md:top-[15%] md:max-w-[min(40rem,48vw)]"
           style={{ opacity: "calc(1 - var(--lift) * 1.8)", transform: "translateY(calc(var(--lift) * -10svh))" }}
         >
-          {/* a soft patch of deeper sky behind the copy, so passing clouds never cost contrast */}
+          {/* On a phone the copy sits over the pale horizon band, so it rides on a cloud card
+              with ink text. On wider screens it sits on the deep sky with a soft patch of
+              deeper sky behind it, so passing clouds never cost contrast. */}
           <div
             aria-hidden="true"
-            className="absolute -inset-x-[18%] -inset-y-[20%] -z-10 bg-[radial-gradient(closest-side,rgb(32_98_140/0.55),rgb(32_98_140/0))] blur-[30px] dark:bg-[radial-gradient(closest-side,rgb(13_24_52/0.6),rgb(13_24_52/0))]"
+            className="absolute -inset-x-[18%] -inset-y-[20%] -z-10 hidden bg-[radial-gradient(closest-side,rgb(26_92_134/0.78),rgb(26_92_134/0.45)_60%,rgb(26_92_134/0))] blur-[24px] md:block dark:bg-[radial-gradient(closest-side,rgb(13_24_52/0.75),rgb(13_24_52/0))]"
           />
-          <p className="on-sky font-mono text-[13px] font-medium uppercase tracking-[0.06em] text-on-sky-soft">{kicker}</p>
-          <h1 className="on-sky font-display mt-3.5 text-[44px] font-medium leading-none tracking-[-0.025em] md:text-[clamp(48px,6.4vw,92px)]">
+          <p className="font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-ink-muted md:text-[13px] md:text-on-sky md:[text-shadow:0_1px_18px_var(--sky-shadow)]">{kicker}</p>
+          <h1 className="font-display mt-3 text-[40px] text-ink md:text-on-sky md:[text-shadow:0_1px_18px_var(--sky-shadow)] md:mt-3.5 font-medium leading-none tracking-[-0.025em] md:text-[clamp(48px,6.4vw,92px)]">
             {profile.name}
           </h1>
-          <p className="on-sky mt-5 max-w-[34ch] text-[17px] leading-relaxed text-on-sky-soft md:text-[clamp(17px,1.4vw,20px)]">
+          <p className="mt-4 max-w-[34ch] text-[17px] leading-relaxed text-ink-muted md:mt-5 md:text-[clamp(17px,1.4vw,20px)] md:text-on-sky md:[text-shadow:0_1px_18px_var(--sky-shadow)]">
             {profile.tagline}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3.5">
+          <div className="mt-6 flex flex-wrap gap-3 md:mt-7 md:gap-3.5">
             <a
               href="#projects"
-              className="flex items-center gap-2 rounded-full bg-surface px-6 py-3.5 text-base font-semibold text-ink shadow-[0_12px_30px_rgb(34_64_83/0.25)] transition-transform duration-300 hover:-translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-on-sky-soft"
+              className="flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-base font-semibold text-accent-foreground transition-transform duration-300 hover:-translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-roof md:bg-surface md:px-6 md:py-3.5 md:text-ink md:shadow-[0_12px_30px_rgb(34_64_83/0.25)]"
             >
               View projects
               <ArrowRight size={16} weight="bold" />
@@ -155,7 +175,7 @@ export function Hero() {
             <a
               href={profile.cvUrl}
               download
-              className="on-sky flex items-center gap-2 rounded-full px-6 py-3.5 text-base font-semibold shadow-[inset_0_0_0_1.5px_rgb(254_255_249/0.7)] transition-transform duration-300 hover:-translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-on-sky-soft"
+              className="flex items-center gap-2 rounded-full px-5 py-3 text-base font-semibold text-accent shadow-[inset_0_0_0_1.5px_var(--accent)] transition-transform duration-300 hover:-translate-y-[3px] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-roof md:px-6 md:py-3.5 md:text-on-sky md:shadow-[inset_0_0_0_1.5px_rgb(254_255_249/0.7)] md:[text-shadow:0_1px_18px_var(--sky-shadow)]"
             >
               <DownloadSimple size={16} weight="bold" />
               Download CV

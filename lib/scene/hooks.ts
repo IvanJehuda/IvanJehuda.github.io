@@ -6,6 +6,19 @@ import type { Mode } from "@/lib/paint/palettes";
 
 const noop = () => () => {};
 
+/** True once mounted on the client. Before that, media-query stores answer with their
+    server snapshot, so a hook that read them would act on a guess. */
+export function useMounted(): boolean {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
+
+/** Motion is allowed only once we know the reader has not asked for less of it. */
+export function useMotionAllowed(): boolean {
+  const mounted = useMounted();
+  const reduced = useReducedMotion();
+  return mounted && !reduced;
+}
+
 /** "night" when the dark theme is on. Day until mounted, so the server render and the
     first client render agree. */
 export function useSceneMode(): Mode {

@@ -58,15 +58,20 @@ export function TiledLayer({ id, paint, size = 640, className = "" }: { id: stri
   }, [near, id, size]);
 
   useEffect(() => {
+    if (modeRef.current === mode) return;
     modeRef.current = mode;
-  }, [mode]);
+    paintQueue.promote((k) => k === `${id}:${mode}`);
+  }, [mode, id]);
+
+  const other: Mode = mode === "day" ? "night" : "day";
+  const shown: Mode = urls[mode] || !urls[other] ? mode : other;
 
   return (
     <div ref={box} aria-hidden="true" className={`pointer-events-none absolute ${className}`}>
       {MODES.map((m) => (
         <div
           key={m}
-          className={`layer absolute inset-0 ${urls[m] ? "ready" : ""} ${mode === m ? "on" : ""}`}
+          className={`layer absolute inset-0 ${urls[m] ? "ready" : ""} ${shown === m ? "on" : ""}`}
           style={urls[m] ? { backgroundImage: `url(${urls[m]})`, backgroundSize: `${size}px ${size}px` } : undefined}
         />
       ))}

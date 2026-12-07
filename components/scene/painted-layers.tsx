@@ -65,13 +65,17 @@ export function PaintedLayers({
     return () => MODES.forEach((m) => paintQueue.cancel(`${id}:${m}`));
   }, [near, w, h, id, dpr]);
 
-  // Switched mode before that mode finished painting: finish it now rather than show
-  // nothing. Only on a real switch: on first approach the queue paints in idle slices.
+  // Switched mode before that mode finished painting: move it to the front of the queue
+  // and keep showing the other mode until it is ready. Never paint it synchronously: that
+  // would put every nearby layer's whole paint into one long task.
   useEffect(() => {
     if (modeRef.current === mode) return;
     modeRef.current = mode;
-    paintQueue.flush((k) => k === `${id}:${mode}`);
+    paintQueue.promote((k) => k === `${id}:${mode}`);
   }, [mode, id]);
+
+  const other: Mode = mode === "day" ? "night" : "day";
+  const shown: Mode = ready[mode] || !ready[other] ? mode : other;
 
   return (
     <div ref={box} aria-hidden="true" className={`pointer-events-none absolute ${className}`} style={style}>
@@ -82,7 +86,7 @@ export function PaintedLayers({
             canvases.current[m] = el;
           }}
           data-mode={m}
-          className={`layer absolute inset-0 h-full w-full ${ready[m] ? "ready" : ""} ${mode === m ? "on" : ""}`}
+          className={`layer absolute inset-0 h-full w-full ${ready[m] ? "ready" : ""} ${shown === m ? "on" : ""}`}
         />
       ))}
     </div>

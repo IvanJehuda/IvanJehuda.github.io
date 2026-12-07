@@ -49,6 +49,7 @@ type Entry = {
 export type PaintQueue = {
   add(key: string, jobs: (() => PaintJob)[], o?: { priority?: number; onDone?: () => void }): void;
   flush(match: (key: string) => boolean): void;
+  promote(match: (key: string) => boolean): void;
   cancel(key: string): void;
 };
 
@@ -93,7 +94,13 @@ export function createPaintQueue(sliceMs = 8): PaintQueue {
     const t0 = performance.now();
     while (queue.length && performance.now() - t0 < sliceMs) {
       const e = queue[0];
-      if (advance(e)) finish(e);
+      try {
+        if (advance(e)) finish(e);
+      } catch (err) {
+        // one broken painter must not stop the others; its layer simply stays unpainted
+        queue = queue.filter((x) => x !== e);
+        console.error(`paint job ${e.key} failed`, err);
+      }
     }
     schedule();
   }
@@ -115,9 +122,22 @@ export function createPaintQueue(sliceMs = 8): PaintQueue {
     },
     flush(match) {
       for (const e of queue.filter((x) => match(x.key))) {
-        while (!advance(e));
-        finish(e);
+        try {
+          while (!advance(e));
+          finish(e);
+        } catch (err) {
+          queue = queue.filter((x) => x !== e);
+          console.error(`paint job ${e.key} failed`, err);
+        }
       }
+    },
+    promote(match) {
+      // move matching entries to the front, keeping their relative order
+      const hit = queue.filter((e) => match(e.key));
+      if (!hit.length) return;
+      hit.forEach((e) => (e.priority = -1));
+      queue = [...hit, ...queue.filter((e) => !match(e.key))];
+      schedule();
     },
     cancel(key) {
       queue = queue.filter((e) => e.key !== key);
