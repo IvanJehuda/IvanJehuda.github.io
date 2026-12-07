@@ -2,9 +2,9 @@
 
 import type { StaticImageData } from "next/image";
 
-import hifiRobot from "../public/photos/hifi-robot.png";
+import hifiRobot from "../public/photos/hifi-robot.webp";
 import jejakPasarLogo from "../public/logo/projects/jejakpasar.svg";
-import talkActiveMacaw from "../public/photos/talk-active-macaw.png";
+import talkActiveMacaw from "../public/photos/talk-active-macaw.webp";
 import latihLogo from "../public/logo/projects/latih.png";
 import heroPhoto2 from "../public/photos/hero-2.jpg";
 import heroPhoto3 from "../public/photos/hero-3.jpeg";

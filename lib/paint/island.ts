@@ -10,7 +10,7 @@ import type { Mode } from "./palettes";
 type Ctx = CanvasRenderingContext2D;
 export type IslandVariant = "flying" | "landed";
 export const ISLAND_BOX = { w: 400, h: 440 } as const;
-export const ROCK_BOX = { w: 400, h: 280 } as const;
+export const ROCK_BOX = { w: 400, h: 200 } as const;
 
 export type IslandAnchors = { chimney: [number, number]; hub: [number, number]; fall: [number, number] | null };
 
@@ -407,17 +407,17 @@ export function* paintIsland(ctx: Ctx, size: number, mode: Mode, variant: Island
   ctx.restore();
 }
 
-/** A bare floating rock for a project to stand on, in a 400 × 280 box. */
+/** A bare floating rock for a project to stand on, in a 400 × 200 box. */
 export function* paintRock(ctx: Ctx, size: number, mode: Mode, seed: number): PaintJob {
   const s = size / ROCK_BOX.w, r = rng(seed), P = tones(mode);
   ctx.save();
   ctx.scale(s, s);
-  yield* rockUnderside(ctx, P, r, 20, 380, 56, 200 + r() * 20, true);
-  grassTop(ctx, P, r, 200, 56, 180, 26);
+  yield* rockUnderside(ctx, P, r, 20, 380, 46, 118 + r() * 20, true);
+  grassTop(ctx, P, r, 200, 46, 180, 22);
   // a few shrubs on the rim, so the rock reads as lived on
   for (const bx of [44 + r() * 30, 330 + r() * 26]) {
-    for (let i = 0; i < 40; i++) dab(ctx, bx + (r() - 0.5) * 26, 46 - r() * 22, 3 + r() * 4, 2 + r() * 3, P.grass[(r() * 3) | 0], 0.95);
-    for (let i = 0; i < 6; i++) dab(ctx, bx + (r() - 0.5) * 22, 40 - r() * 16, 1.6, 1.4, P.flowers[(r() * 4) | 0], 0.95);
+    for (let i = 0; i < 40; i++) dab(ctx, bx + (r() - 0.5) * 26, 38 - r() * 20, 3 + r() * 4, 2 + r() * 3, P.grass[(r() * 3) | 0], 0.95);
+    for (let i = 0; i < 6; i++) dab(ctx, bx + (r() - 0.5) * 22, 32 - r() * 14, 1.6, 1.4, P.flowers[(r() * 4) | 0], 0.95);
   }
   grainAtop(ctx, ROCK_BOX.w, ROCK_BOX.h, seed + 3, 900);
   ctx.restore();
