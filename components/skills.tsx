@@ -17,7 +17,7 @@ const CATEGORY = [
 export function Skills() {
   return (
     <section id="skills" className="relative z-10 overflow-hidden pb-44" style={{ marginTop: -SEAM, paddingTop: SEAM + WALL + 40 }}>
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(transparent,transparent_140px,#e6edf1_250px,#e6edf1_520px,#cfe39a_700px,#b4d66a_55%,#8fbf4f)] dark:bg-[linear-gradient(transparent,transparent_140px,#6e6fa3_250px,#6e6fa3_520px,#33504f_700px,#2a4644_55%,#203836)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(transparent,transparent_170px,#e6edf1_240px,#e6edf1_290px,#cfe39a_400px,#b4d66a_55%,#8fbf4f)] dark:bg-[linear-gradient(transparent,transparent_170px,#6e6fa3_240px,#6e6fa3_290px,#33504f_400px,#2a4644_55%,#203836)]" />
       <SkillsBackdrop />
       <div className="relative mx-auto max-w-6xl px-5 md:px-8">
         <h2 className="font-display text-[40px] font-medium leading-tight tracking-[-0.02em] text-ink md:text-[56px] md:leading-[60px] dark:text-on-sky">

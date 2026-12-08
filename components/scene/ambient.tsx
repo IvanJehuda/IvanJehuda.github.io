@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { rng } from "@/lib/paint/core";
 
 /* Birds by day and fireflies by night: pure CSS, so they cost nothing per frame. */
@@ -9,14 +10,14 @@ const WINGS = (
   </svg>
 );
 
-export function Birds({ className = "" }: { className?: string }) {
+export function Birds({ className = "", style }: { className?: string; style?: CSSProperties }) {
   const flock = [
     { top: "0%", width: 22, delay: 0 },
     { top: "26%", width: 16, delay: -9 },
     { top: "58%", width: 19, delay: -17 },
   ];
   return (
-    <div aria-hidden="true" className={`day-only pointer-events-none absolute ${className}`}>
+    <div aria-hidden="true" className={`day-only pointer-events-none absolute ${className}`} style={style}>
       {flock.map((b, i) => (
         <div key={i} className="bird absolute -left-[6%] h-3" style={{ top: b.top, width: b.width, animationDelay: `${b.delay}s` }}>
           {WINGS}
@@ -26,7 +27,7 @@ export function Birds({ className = "" }: { className?: string }) {
   );
 }
 
-export function Fireflies({ count = 22, seed = 8, className = "" }: { count?: number; seed?: number; className?: string }) {
+export function Fireflies({ count = 22, seed = 8, className = "", style }: { count?: number; seed?: number; className?: string; style?: CSSProperties }) {
   const r = rng(seed);
   const flies = Array.from({ length: count }, () => ({
     left: r() * 100,
@@ -35,7 +36,7 @@ export function Fireflies({ count = 22, seed = 8, className = "" }: { count?: nu
     d2: -r() * 9,
   }));
   return (
-    <div aria-hidden="true" className={`night-only pointer-events-none absolute ${className}`}>
+    <div aria-hidden="true" className={`night-only pointer-events-none absolute ${className}`} style={style}>
       {flies.map((f, i) => (
         <i
           key={i}

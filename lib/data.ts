@@ -315,7 +315,7 @@ export const awards: Award[] = [
 
 export const navLinks = [
   { label: "Work", href: "#projects" },
-  { label: "Skills", href: "#skills" },
   { label: "Journey", href: "#experience" },
+  { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ] as const;

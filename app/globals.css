@@ -209,3 +209,112 @@ body {
     transition: none;
   }
 }
+
+/* --- The Experience walk ------------------------------------------------------
+   Each card stands beside its lantern, bottom edge anchored, scaled down with distance.
+   Hover, tap or Tab brings one up to full size above the rest and opens its details. */
+.walk-more {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.walk-more > div {
+  overflow: hidden;
+}
+/* "Now" at your feet: a flat stone on the path, the end of the walk. */
+.walk-now {
+  position: absolute;
+  z-index: 30;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: #efe6d2;
+  box-shadow: 0 3px 0 #b9a888, 0 8px 16px rgb(31 58 77 / 0.25);
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4a3a2c;
+  white-space: nowrap;
+}
+:where(.dark) .walk-now {
+  background: #9a97b9;
+  box-shadow: 0 3px 0 #5d5a7c, 0 8px 16px rgb(0 0 0 / 0.3);
+  color: #1b2238;
+}
+
+@media (min-width: 768px) {
+  /* The year plank hung on each lantern, sized by its depth. */
+  .walk-sign {
+    position: absolute;
+    translate: -50% -50%;
+    border-radius: 0.25em;
+    background: #6b4a39;
+    box-shadow: 0 0.15em 0 #3f2b20, 0 0.3em 0.8em rgb(20 30 20 / 0.35);
+    padding: 0.2em 0.55em;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: #fff0db;
+    cursor: default;
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  /* study hangs a milestone, an award a red banner */
+  .walk-sign.study {
+    background: #d7dccd;
+    color: #1f3a4d;
+    box-shadow: 0 0.15em 0 #9aa58e, 0 0.3em 0.8em rgb(20 30 20 / 0.35);
+  }
+  .walk-sign.award {
+    background: #c8553d;
+    color: #fff0db;
+    box-shadow: 0 0.15em 0 #7a2f20, 0 0.3em 0.8em rgb(20 30 20 / 0.35);
+  }
+  .walk-sign.on {
+    color: #fff0db;
+    background: #c8553d;
+    box-shadow: 0 0.15em 0 #7a2f20, 0 0 0 0.25em rgb(255 214 120 / 0.55), 0 0.3em 1.2em rgb(255 200 90 / 0.6);
+  }
+
+  /* The cards, in a column on each side of the valley, tied to their planks like notes
+     on a map. */
+  .walk-note {
+    position: absolute;
+    transition: width 0.3s ease; /* as wide as its role at rest, full width when open */
+  }
+  /* At rest, drawn smaller the further off it stands; hovered, full size like any other. */
+  .walk-note .cloud-card {
+    scale: var(--s);
+    transform-origin: var(--o);
+    cursor: default;
+    transition: scale 0.3s ease, box-shadow 0.3s ease;
+  }
+  .walk-note.hot .cloud-card {
+    scale: 1;
+    box-shadow: 0 0 0 3px rgb(255 214 120 / 0.8), 0 18px 36px rgb(31 58 77 / 0.3);
+  }
+  .walk-more:not([data-open]) {
+    grid-template-rows: 0fr;
+  }
+  .walk-more {
+    transition: grid-template-rows 0.3s ease;
+  }
+  .walk-tie-under,
+  .walk-tie-line {
+    fill: none;
+    transition: stroke 0.25s;
+  }
+  .walk-tie-under {
+    stroke: rgb(31 58 77 / 0.3);
+    stroke-width: 4;
+  }
+  .walk-tie-line {
+    stroke: #fff8e6;
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  .walk-tie.hot .walk-tie-line {
+    stroke: #ffd77a;
+    stroke-dasharray: none;
+  }
+}
