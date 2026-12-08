@@ -13,7 +13,7 @@ import { TiledLayer, type TilePainter } from "./tiled-layer";
    closes on, the one the journey goes down through next. Stars at night are a tile. */
 
 export const PROJECTS_TOP = SEAM + 200;
-export const PROJECTS_BOTTOM = 460;
+export const PROJECTS_BOTTOM = 340;
 
 function* paintTop(ctx: CanvasRenderingContext2D, w: number, h: number, mode: Mode): PaintJob {
   const p = PALETTES[mode], r = rng(303);
@@ -32,8 +32,10 @@ function* paintBottom(ctx: CanvasRenderingContext2D, w: number, h: number, mode:
   const p = PALETTES[mode], r = rng(313);
   for (let i = 0; i < 3; i++) cloud(ctx, r() * w, h * (0.1 + r() * 0.2), w * (0.08 + r() * 0.08), 46 + r() * 30, r, p.cloudFar);
   yield;
-  for (let row = 0; row < 4; row++) {
-    const y = h - 260 + row * 70, ch = 120 + row * 30;
+  // a low sea of two rows under the last islands, enough to carry the eye into the
+  // Journey's sky without a wall of cloud to scroll through
+  for (let row = 0; row < 2; row++) {
+    const y = h - 150 + row * 70, ch = 120 + row * 30;
     for (let x = -w * 0.1; x < w * 1.1; x += w * (0.2 + r() * 0.08)) cloud(ctx, x, y, w * (0.3 + r() * 0.12), ch, r, row < 2 ? p.cloudFar : CLOUD_COOL[mode]);
     yield;
   }
