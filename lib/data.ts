@@ -130,6 +130,9 @@ export type Project = {
   tags: string[];
   links?: { label: string; url: string }[];
   featured?: boolean;
+  /* A prize the project won. The card wears a medal on its corner and names
+     the prize above the title. */
+  award?: { title: string; event: string };
   /* Only the featured card renders this. Give it a transparent PNG or SVG:
      it sits directly on the card, with no plate behind it. */
   image?: { src: StaticImageData; alt: string };
@@ -162,7 +165,8 @@ export const projects: Project[] = [
     summary:
       "A rehearsal workspace that grades practice pitches and interviews against the real evaluator rubric.",
     description:
-      "A rehearsal workspace for students preparing a pitch, interview, or thesis defense. It grades each attempt against the real rubric, then asks a judge question aimed at the weakest claim. Best Presentation at RISTEK Hackathon 2026.",
+      "A rehearsal workspace for students preparing a pitch, interview, or thesis defense. It grades each attempt against the real rubric, then asks a judge question aimed at the weakest claim.",
+    award: { title: "Best Presentation", event: "RISTEK Hackathon 2026" },
     tags: ["Next.js", "TypeScript", "LLM", "Postgres"],
     links: [
       { label: "Live site", url: "https://talk-active-id.vercel.app" },

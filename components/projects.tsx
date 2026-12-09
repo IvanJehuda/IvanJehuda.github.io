@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, GithubLogo, Trophy } from "@phosphor-icons/react/dist/ssr";
 import { ROCK_BOX } from "@/lib/paint/island";
 import { SEAM } from "@/lib/scene/layout";
 import { ProjectsBackdrop, RockBackdrop } from "@/components/scene/projects-scene";
@@ -17,10 +17,10 @@ function Tags({ tags }: { tags: string[] }) {
   );
 }
 
-function Links({ links }: { links: Project["links"] }) {
+function Links({ links, className = "" }: { links: Project["links"]; className?: string }) {
   if (!links?.length) return null;
   return (
-    <div className="ml-auto flex shrink-0 items-center gap-3">
+    <div className={`ml-auto flex shrink-0 items-center gap-3 ${className}`}>
       {links.map((link) =>
         /* A repo link is recognisable from the mark alone; the label moves to aria-label. */
         new URL(link.url).hostname === "github.com" ? (
@@ -52,6 +52,37 @@ function Links({ links }: { links: Project["links"] }) {
   );
 }
 
+/* A gold medal on two red ribbon tails, pinned over a winning card's top-left corner. */
+function Medal() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 56 76"
+      className="pointer-events-none absolute -left-3 -top-7 w-[58px] sm:-left-6 -rotate-[10deg] drop-shadow-[0_6px_6px_rgb(34_64_83/0.28)]"
+    >
+      <defs>
+        <radialGradient id="medal-gold" cx="0.38" cy="0.32" r="0.75">
+          <stop offset="0" stopColor="#fff1b8" />
+          <stop offset="0.45" stopColor="#f3c552" />
+          <stop offset="1" stopColor="#c98b25" />
+        </radialGradient>
+      </defs>
+      <path d="M17 40 L9 74 L17 68 L23 75 L28 44 Z" fill="#c4473a" />
+      <path d="M39 40 L47 74 L39 68 L33 75 L28 44 Z" fill="#e0614d" />
+      <circle cx="28" cy="27" r="25" fill="#b47a1f" />
+      <circle cx="28" cy="27" r="22.5" fill="url(#medal-gold)" />
+      <circle cx="28" cy="27" r="17" fill="none" stroke="#c98b25" strokeWidth="1.5" strokeDasharray="2 2.6" />
+      <path
+        d="M28 15.5 L31.2 23.2 L39.5 23.8 L33.1 29.1 L35.1 37.2 L28 32.8 L20.9 37.2 L22.9 29.1 L16.5 23.8 L24.8 23.2 Z"
+        fill="#fff6d6"
+        stroke="#d69a30"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /* One project: a cloud card resting on its own floating rock. A mascot, when there is
    one, stands on the rock's grass beside the card rather than inside it. After the
    featured one they sit two to a row, three on a wide screen, with alternate islands
@@ -65,7 +96,19 @@ function ProjectIsland({ project, index }: { project: Project; index: number }) 
       style={{ animationDuration: `${8 + (index % 4)}s`, animationDelay: `${-index * 1.7}s`, ["--bob" as string]: "-10px" }}
     >
       <div className={`relative z-10 flex items-end gap-3 ${wide ? "lg:mx-auto lg:w-[76%]" : ""}`}>
-        <article className={`cloud-card flex min-w-0 flex-col p-5 ${mascot ? `w-full sm:w-[76%] ${wide ? "" : "xl:w-full"}` : "w-full"}`}>
+        <article className={`cloud-card relative flex min-w-0 flex-col p-5 ${project.award ? "ring-2 ring-[#f0c45c]/70" : ""} ${mascot ? `w-full sm:w-[76%] ${wide ? "" : "xl:w-full"}` : "w-full"}`}>
+          {project.award && (
+            <>
+              <Medal />
+              <p className="mb-3 ml-7 flex items-center gap-2.5 self-start rounded-2xl bg-[#fbecc0] py-1.5 pl-2.5 pr-4 text-[#83540f]">
+                <Trophy size={22} weight="fill" className="shrink-0 text-[#d69a30]" />
+                <span className="flex flex-col">
+                  <span className="font-mono text-[11px] font-semibold uppercase leading-4 tracking-[0.08em]">{project.award.title}</span>
+                  <span className="text-[13px] leading-4">{project.award.event}</span>
+                </span>
+              </p>
+            </>
+          )}
           <div className="flex items-start gap-3">
             {project.logo && <Image src={project.logo.src} alt={project.logo.alt} className="size-8 shrink-0 rounded-lg" />}
             <h3 className={`font-display font-semibold tracking-[-0.01em] text-ink ${wide ? "text-[22px] leading-7 md:text-2xl md:leading-8" : "text-lg leading-6"}`}>
@@ -75,7 +118,8 @@ function ProjectIsland({ project, index }: { project: Project; index: number }) 
           <p className="mt-2 text-[15px] leading-relaxed text-ink-muted">{project.description}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2.5">
             <Tags tags={project.tags} />
-            <Links links={project.links} />
+            {/* on a wide screen the mascot perches on this corner, so the links stop short of it */}
+            <Links links={project.links} className={mascot && !wide ? "xl:mr-11" : ""} />
           </div>
         </article>
         {mascot && (
